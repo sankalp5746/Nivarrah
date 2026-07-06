@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import Image from 'next/image';
 
 export default function About() {
   const sectionRef = useRef(null);
@@ -27,11 +28,16 @@ export default function About() {
       <div className="section-container">
         <div className="about-grid">
 
-          <div className="about-portrait" data-reveal="fade-right">
-            <div className="portrait-frame">
-              <div className="portrait-img" aria-label="Portrait of Sunnyy K Parekh">
-                <i className="fas fa-user-circle"></i>
-              </div>
+            <div className="about-portrait" data-reveal="fade-right">
+              <div className="portrait-frame">
+                <div className="portrait-img" aria-label="Portrait of Sunnyy K Parekh">
+                  <Image 
+                    src="/images/about.jpg" 
+                    alt="Portrait of Sunnyy K Parekh" 
+                    fill 
+                    style={{ objectFit: 'cover' }} 
+                  />
+                </div>
               <div className="portrait-label">Sunnyy K Parekh · Nivarrah</div>
             </div>
 
