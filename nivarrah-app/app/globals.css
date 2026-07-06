@@ -214,6 +214,11 @@ button { font-family: var(--ff-body); }
   border-bottom: 1px solid var(--border);
   box-shadow: 0 4px 40px rgba(99,108,60,0.08);
 }
+#navbar.menu-open {
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
 .nav-container {
   max-width: var(--max-w);
   margin: 0 auto;
@@ -1262,34 +1267,38 @@ footer {
   .dual-result { grid-template-columns: 1fr; }
   .result-divider { display: none; }
   #hero {
-    min-height: 85vh;
+    min-height: auto;
     height: auto;
     padding: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
+    display: block;
     position: relative;
-    background-color: var(--bg); /* To blend with the image bottom */
+    background-color: var(--bg);
+  }
+  picture {
+    display: block;
+    width: 100%;
   }
   .hero-bg-img {
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: relative;
+    top: auto;
+    left: auto;
     width: 100%;
     height: auto;
     object-fit: contain;
-    object-position: top center;
     z-index: 0;
   }
   .hero-overlay {
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(to bottom, transparent 20%, var(--bg) 50%, var(--bg) 100%);
+    background: linear-gradient(to bottom, transparent 60%, var(--bg) 95%, var(--bg) 100%);
     pointer-events: none;
   }
   .hero-content {
-    position: relative;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
     padding: 0 20px 40px;
     z-index: 2;
   }

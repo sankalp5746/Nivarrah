@@ -12,7 +12,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header id="navbar" className={scrolled ? 'scrolled' : ''} role="banner">
+    <header id="navbar" className={`${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`.trim()} role="banner">
       <div className="nav-container">
         <a href="#hero" className="nav-brand" aria-label="Nivarrah — Home">
           <img src="https://images.weserv.nl/?url=www.nivarrah.com/css/images/Nivarrah%20(2).png" alt="Nivarrah" />
