@@ -44,7 +44,7 @@ const sessionsData = [
   },
   {
     icon: 'fas fa-yin-yang',
-    title: 'Karmic Analysis',
+    title: 'Past Life Karmic Debt Analysis',
     desc: 'Understand your soul\'s journey, past-life patterns and karmic debts that shape your current reality.',
     features: [
       'Past-life karmic patterns',
@@ -70,7 +70,7 @@ const sessionsData = [
   },
   {
     icon: 'fas fa-pen-ruler',
-    title: 'Logo Analysis',
+    title: 'Astro Base Logo Analysis',
     desc: 'Evaluate the vibrational energy of your logo and brand elements for maximum positive impact.',
     features: [
       'Shape & geometry analysis',

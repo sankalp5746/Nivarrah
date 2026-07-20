@@ -48,7 +48,7 @@ export default function About() {
               </div>
               <div className="stat-divider"></div>
               <div className="stat-box">
-                <span className="stat-num">15</span>
+                <span className="stat-num">10</span>
                 <span className="stat-lbl">Years of Practice</span>
               </div>
               <div className="stat-divider"></div>
@@ -72,13 +72,13 @@ export default function About() {
               &ldquo;What started as a search for clarity eventually became my awakening — and then, my purpose.&rdquo;
             </blockquote>
 
-            <p>Like many, I spent years feeling lost and searching for deeper answers. That journey led me into ancient texts, temples, and silence — and eventually into the living sciences of <strong>Vedic Numerology, Advanced Vedic Astrology, Karmic Understanding, and Rudraksh Science.</strong></p>
+            <p>Like many, I spent years feeling lost and searching for deeper answers. That journey led me into ancient texts, temples, and silence — and eventually into the living sciences of <strong>Advance Vedic Numerology, Karmic Understanding, and Rudraksh Science.</strong></p>
 
             <p>Numbers are not mere mathematics. Stars are not just astronomy. They are a language — the universe speaking directly to each soul. Once I began to hear that language, everything changed.</p>
 
-            <p>Over 15 years and more than 1,200 people, I have seen how decoding someone&apos;s chart and numbers brings clarity so profound it transforms relationships, businesses, health, and life direction.</p>
+            <p>Over 10 years and more than 1,200 people, I have seen how decoding someone&apos;s chart and numbers brings clarity so profound it transforms relationships, businesses, health, and life direction.</p>
 
-            <p>That understanding became <strong>Nivarrah</strong> — a Sanskrit-rooted word meaning <em>cessation of restlessness.</em> Real guidance must never feel rushed. Every session has <strong>no time limit and no question limit.</strong></p>
+            <p>That understanding became <strong>Nivarrah</strong> — a Sanskrit-rooted word meaning <em>path to divine healing.</em> Real guidance must never feel rushed. Every session has <strong>no time limit and no question limit.</strong></p>
 
             <div className="promise-box">
               <i className="fas fa-shield-halved"></i>

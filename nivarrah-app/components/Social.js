@@ -2,11 +2,11 @@
 import { useEffect, useRef } from 'react';
 
 const reels = [
-  { icon: 'fas fa-om', title: 'The Power of Your Birth Number' },
-  { icon: 'fas fa-star', title: 'Understanding Nakshatras' },
+  { icon: 'fas fa-sort-numeric-up', title: 'The Power of Numerology' },
+  { icon: 'fas fa-moon', title: 'The Power of Astrology' },
   { icon: 'fas fa-gem', title: 'Rudraksh — Sacred Beads of Shiva' },
-  { icon: 'fas fa-moon', title: 'Rahu-Ketu Transit Effects' },
-  { icon: 'fas fa-sort-numeric-up', title: 'Name Correction Magic' },
+  { icon: 'fas fa-briefcase', title: 'Elemental Business Through Numerology' },
+  { icon: 'fas fa-yin-yang', title: 'Past Life Karmic Debt Analysis' },
 ];
 
 export default function Social() {

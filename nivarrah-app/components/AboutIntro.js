@@ -1,11 +1,11 @@
 export default function AboutIntro() {
   const services = [
+    'Advance Vedic Astrology',
     'Vedic Numerology',
-    'Advanced Astrology',
-    'Karmic Analysis',
+    'Past Life Karmic Debt Analysis',
     'Rudraksh Science',
     'Business Numerology',
-    'Logo Analysis',
+    'Astro Base Logo Analysis',
   ];
 
   return (
@@ -16,8 +16,8 @@ export default function AboutIntro() {
       </div>
 
       <p className="intro-text">
-        Guided by Sunnyy K Parekh through Vedic Numerology,
-        Advanced Vedic Astrology, Karmic Analysis and
+        Guided by Sunnyy K Parekh through Advance Vedic Astrology,
+        Vedic Numerology, Past Life Karmic Debt Analysis and
         Rudraksh Science — helping individuals, families and
         businesses find clarity and alignment.
       </p>

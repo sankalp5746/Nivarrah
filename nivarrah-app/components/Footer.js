@@ -7,7 +7,7 @@ export default function Footer() {
             <div className="footer-logo">
               <i className="fas fa-om"></i> Nivarrah
             </div>
-            <p>Cessation of restlessness. Ancient Vedic sciences for modern clarity — guided by Sunnyy K Parekh.</p>
+            <p>Path to divine healing. Ancient Vedic sciences for modern clarity — guided by Sunnyy K Parekh.</p>
             <div className="footer-socials">
               <a href="https://instagram.com/nivarrah" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
                 <i className="fab fa-instagram"></i>
@@ -29,10 +29,10 @@ export default function Footer() {
             <ul className="footer-links">
               <li><a href="#services">Vedic Numerology</a></li>
               <li><a href="#services">Vedic Astrology</a></li>
-              <li><a href="#services">Karmic Analysis</a></li>
+              <li><a href="#services">Past Life Karmic Debt Analysis</a></li>
               <li><a href="#services">Rudraksh Science</a></li>
               <li><a href="#services">Business Numerology</a></li>
-              <li><a href="#services">Logo Analysis</a></li>
+              <li><a href="#services">Astro Base Logo Analysis</a></li>
             </ul>
           </div>
 

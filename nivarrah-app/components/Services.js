@@ -32,14 +32,14 @@ const servicesData = [
   },
   {
     icon: 'fas fa-yin-yang',
-    title: 'Karmic Analysis',
+    title: 'Past Life Karmic Debt Analysis',
     desc: 'Understand the deeper &ldquo;why&rdquo; behind life patterns, recurring challenges, and soul contracts. A karmic reading illuminates your spiritual journey across lifetimes.',
     sloka: { dev: 'यथा बीजं तथाङ्कुरः', cite: 'As the seed, so the sprout — Yoga Vasishtha' },
     link: '#contact',
   },
   {
     icon: 'fas fa-pen-ruler',
-    title: 'Logo Analysis',
+    title: 'Astro Base Logo Analysis',
     desc: 'Your logo carries vibrational energy. Analyse its shapes, colours, and numerological alignment to ensure your brand identity resonates with success and trust.',
     sloka: { dev: 'नाम रूपं च सत्यम्', cite: 'Name and form are truth — Brihadaranyaka Upanishad' },
     link: '#contact',
@@ -101,7 +101,7 @@ export default function Services() {
             <div>
               <h3 className="gold-title">Complete Life Reading</h3>
               <p style={{ marginBottom: 0 }}>
-                A comprehensive session combining Numerology, Astrology, and Karmic Analysis for total life clarity.
+                A comprehensive session combining Numerology, Astrology, and Past Life Karmic Debt Analysis for total life clarity.
               </p>
             </div>
             <a href="#contact" className="btn-primary btn-primary--sm">

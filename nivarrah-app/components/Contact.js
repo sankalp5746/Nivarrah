@@ -48,7 +48,7 @@ export default function Contact() {
               <div className="info-icon"><i className="fab fa-whatsapp"></i></div>
               <div>
                 <span>WhatsApp</span>
-                <p>+91 98765 43210 <br /><small>Preferred for session bookings</small></p>
+                <p>+91 90549 36937 <br /><small>Preferred for session bookings</small></p>
               </div>
             </div>
 
@@ -147,9 +147,9 @@ export default function Contact() {
                     <option>Vedic Numerology</option>
                     <option>Vedic Astrology (Kundli)</option>
                     <option>Business Numerology</option>
-                    <option>Karmic Analysis</option>
+                    <option>Past Life Karmic Debt Analysis</option>
                     <option>Rudraksh Guidance</option>
-                    <option>Logo Analysis</option>
+                    <option>Astro Base Logo Analysis</option>
                     <option>Complete Life Reading (Signature)</option>
                   </select>
                 </div>
