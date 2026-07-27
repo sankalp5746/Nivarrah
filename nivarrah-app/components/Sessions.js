@@ -44,12 +44,12 @@ const sessionsData = [
   },
   {
     icon: 'fas fa-yin-yang',
-    title: 'Past Life Karmic Debt Analysis',
-    desc: 'Understand your soul\'s journey, past-life patterns and karmic debts that shape your current reality.',
+    title: 'Past Life Karmic Death Analysis',
+    desc: 'Understand your soul\'s journey, past-life patterns and karmic deaths that shape your current reality.',
     features: [
       'Past-life karmic patterns',
       'Soul contract understanding',
-      'Karmic debt identification',
+      'Karmic death identification',
       'Spiritual growth guidance',
       'Ancestral pattern clearing',
     ],

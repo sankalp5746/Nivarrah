@@ -147,7 +147,7 @@ export default function Contact() {
                     <option>Vedic Numerology</option>
                     <option>Vedic Astrology (Kundli)</option>
                     <option>Business Numerology</option>
-                    <option>Past Life Karmic Debt Analysis</option>
+                    <option>Past Life Karmic Death Analysis</option>
                     <option>Rudraksh Guidance</option>
                     <option>Astro Base Logo Analysis</option>
                     <option>Complete Life Reading (Signature)</option>

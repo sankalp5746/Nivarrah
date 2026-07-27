@@ -2,7 +2,7 @@ export default function AboutIntro() {
   const services = [
     'Advance Vedic Astrology',
     'Vedic Numerology',
-    'Past Life Karmic Debt Analysis',
+    'Past Life Karmic Death Analysis',
     'Rudraksh Science',
     'Business Numerology',
     'Astro Base Logo Analysis',
@@ -17,7 +17,7 @@ export default function AboutIntro() {
 
       <p className="intro-text">
         Guided by Sunnyy K Parekh through Advance Vedic Astrology,
-        Vedic Numerology, Past Life Karmic Debt Analysis and
+        Vedic Numerology, Past Life Karmic Death Analysis and
         Rudraksh Science — helping individuals, families and
         businesses find clarity and alignment.
       </p>

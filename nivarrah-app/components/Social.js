@@ -6,7 +6,7 @@ const reels = [
   { icon: 'fas fa-moon', title: 'The Power of Astrology' },
   { icon: 'fas fa-gem', title: 'Rudraksh — Sacred Beads of Shiva' },
   { icon: 'fas fa-briefcase', title: 'Elemental Business Through Numerology' },
-  { icon: 'fas fa-yin-yang', title: 'Past Life Karmic Debt Analysis' },
+  { icon: 'fas fa-yin-yang', title: 'Past Life Karmic Death Analysis' },
 ];
 
 export default function Social() {

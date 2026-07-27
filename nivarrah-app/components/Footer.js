@@ -29,7 +29,7 @@ export default function Footer() {
             <ul className="footer-links">
               <li><a href="#services">Vedic Numerology</a></li>
               <li><a href="#services">Vedic Astrology</a></li>
-              <li><a href="#services">Past Life Karmic Debt Analysis</a></li>
+              <li><a href="#services">Past Life Karmic Death Analysis</a></li>
               <li><a href="#services">Rudraksh Science</a></li>
               <li><a href="#services">Business Numerology</a></li>
               <li><a href="#services">Astro Base Logo Analysis</a></li>
