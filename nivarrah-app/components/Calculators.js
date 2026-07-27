@@ -491,11 +491,10 @@ function KundliTool() {
             </div>
 
             <div className="field-wrap">
-              <label>Time of Birth <span className="field-hint">(24-hour format)</span></label>
-              <div className="kundli-row-3">
-                <input type="number" placeholder="Hours" min="0" max="23" value={form.hrs} onChange={(e) => update('hrs', e.target.value)} />
-                <input type="number" placeholder="Minutes" min="0" max="59" value={form.min} onChange={(e) => update('min', e.target.value)} />
-                <input type="number" placeholder="Seconds" min="0" max="59" value={form.sec} onChange={(e) => update('sec', e.target.value)} />
+              <label>Time of Birth <span className="field-hint">(Enter in 24-hour format)</span></label>
+              <div className="kundli-row-2">
+                <input type="number" placeholder="Hours (0–23)" min="0" max="23" value={form.hrs} onChange={(e) => update('hrs', e.target.value)} />
+                <input type="number" placeholder="Minutes (0–59)" min="0" max="59" value={form.min} onChange={(e) => update('min', e.target.value)} />
               </div>
             </div>
 

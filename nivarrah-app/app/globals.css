@@ -982,6 +982,29 @@ button { font-family: var(--ff-body); }
   box-shadow: 0 0 0 3px rgba(232,198,68,0.18);
 }
 .kundli-row-3 input::placeholder { color: rgba(99,108,60,0.35); }
+.kundli-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.kundli-row-2 input {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--olive);
+  font-family: var(--ff-body);
+  font-size: 0.9rem;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  -webkit-appearance: none; -moz-appearance: textfield;
+}
+.kundli-row-2 input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(232,198,68,0.18);
+}
+.kundli-row-2 input::placeholder { color: rgba(99,108,60,0.35); }
 .field-hint {
   font-weight: 400;
   letter-spacing: 0.04em;
