@@ -254,20 +254,58 @@ function NorthIndianChart({ houses, lagnaRashi }) {
   );
 }
 
+/* ── Popular Indian cities for place of birth ── */
+const INDIAN_CITIES = [
+  'Mumbai, Maharashtra','Delhi, Delhi','Bangalore, Karnataka','Hyderabad, Telangana',
+  'Ahmedabad, Gujarat','Chennai, Tamil Nadu','Kolkata, West Bengal','Pune, Maharashtra',
+  'Jaipur, Rajasthan','Lucknow, Uttar Pradesh','Kanpur, Uttar Pradesh','Nagpur, Maharashtra',
+  'Indore, Madhya Pradesh','Thane, Maharashtra','Bhopal, Madhya Pradesh','Visakhapatnam, Andhra Pradesh',
+  'Patna, Bihar','Vadodara, Gujarat','Surat, Gujarat','Rajkot, Gujarat',
+  'Vapi, Gujarat','Ludhiana, Punjab','Agra, Uttar Pradesh','Nashik, Maharashtra',
+  'Varanasi, Uttar Pradesh','Meerut, Uttar Pradesh','Allahabad, Uttar Pradesh','Amritsar, Punjab',
+  'Ranchi, Jharkhand','Jodhpur, Rajasthan','Coimbatore, Tamil Nadu','Madurai, Tamil Nadu',
+  'Gwalior, Madhya Pradesh','Vijayawada, Andhra Pradesh','Chandigarh, Chandigarh',
+  'Mysore, Karnataka','Hubli, Karnataka','Guwahati, Assam','Jabalpur, Madhya Pradesh',
+  'Dehradun, Uttarakhand','Raipur, Chhattisgarh','Kochi, Kerala','Trivandrum, Kerala',
+  'Aurangabad, Maharashtra','Solapur, Maharashtra','Udaipur, Rajasthan','Bikaner, Rajasthan',
+  'Bhavnagar, Gujarat','Junagadh, Gujarat','Navi Mumbai, Maharashtra','Palghar, Maharashtra',
+  'Daman, Daman and Diu','Silvassa, Dadra and Nagar Haveli','Gandhidham, Gujarat',
+  'Anand, Gujarat','Navsari, Gujarat','Bharuch, Gujarat','Jamnagar, Gujarat',
+];
+
 /* ── Tool 03 — North Indian Birth Chart Visualiser ── */
 function BirthChartVisualiser() {
-  const [form, setForm] = useState({ name: '', gender: 'Male', dob: '', hrs: '', min: '', sec: '', place: '' });
+  const [form, setForm] = useState({ name: '', gender: 'Male', dob: '', time: '', place: '' });
   const [result, setResult] = useState(null);
+  const [placeSearch, setPlaceSearch] = useState('');
+  const [showPlaceDropdown, setShowPlaceDropdown] = useState(false);
+  const placeRef = useRef(null);
 
   const update = (key, val) => setForm(prev => ({ ...prev, [key]: val }));
 
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (placeRef.current && !placeRef.current.contains(e.target)) {
+        setShowPlaceDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const filteredCities = INDIAN_CITIES.filter(city =>
+    city.toLowerCase().includes(placeSearch.toLowerCase())
+  );
+
   const generateChart = () => {
-    const { name, dob, hrs, min, sec, place } = form;
-    if (!name.trim() || !dob || !hrs || !place.trim()) return;
+    const { name, dob, time, place } = form;
+    if (!name.trim() || !dob || !time || !place.trim()) return;
 
     const [y, m, d] = dob.split('-').map(Number);
     if (!y || !m || !d) return;
-    const h = parseInt(hrs) || 0, mi = parseInt(min) || 0, s = parseInt(sec) || 0;
+    const [h, mi] = time.split(':').map(Number);
+    const s = 0;
 
     const dayOfYear = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
     const sunLongTropical = ((dayOfYear - 80) / 365.25) * 360;
@@ -350,17 +388,46 @@ function BirthChartVisualiser() {
             </div>
 
             <div className="field-wrap">
-              <label>Time of Birth <span className="field-hint">(24-hour format)</span></label>
-              <div className="kundli-row-3">
-                <input type="number" placeholder="Hrs (0–23)" min="0" max="23" value={form.hrs} onChange={(e) => update('hrs', e.target.value)} />
-                <input type="number" placeholder="Min (0–59)" min="0" max="59" value={form.min} onChange={(e) => update('min', e.target.value)} />
-                <input type="number" placeholder="Sec (0–59)" min="0" max="59" value={form.sec} onChange={(e) => update('sec', e.target.value)} />
-              </div>
+              <label htmlFor="ni-time">Time of Birth</label>
+              <input type="time" id="ni-time" value={form.time} onChange={(e) => update('time', e.target.value)} />
             </div>
 
-            <div className="field-wrap">
+            <div className="field-wrap" ref={placeRef}>
               <label htmlFor="ni-place">Place of Birth</label>
-              <input type="text" id="ni-place" value={form.place} onChange={(e) => update('place', e.target.value)} placeholder="e.g. Vapi, Gujarat" />
+              <div className="place-select-wrap">
+                <input
+                  type="text"
+                  id="ni-place"
+                  value={placeSearch}
+                  onChange={(e) => {
+                    setPlaceSearch(e.target.value);
+                    setShowPlaceDropdown(true);
+                    if (!e.target.value) update('place', '');
+                  }}
+                  onFocus={() => setShowPlaceDropdown(true)}
+                  placeholder="Search city… e.g. Vapi, Gujarat"
+                  autoComplete="off"
+                />
+                {showPlaceDropdown && (
+                  <ul className="place-dropdown">
+                    {filteredCities.length > 0 ? filteredCities.map((city, idx) => (
+                      <li
+                        key={idx}
+                        className={`place-option${form.place === city ? ' selected' : ''}`}
+                        onClick={() => {
+                          update('place', city);
+                          setPlaceSearch(city);
+                          setShowPlaceDropdown(false);
+                        }}
+                      >
+                        {city}
+                      </li>
+                    )) : (
+                      <li className="place-option place-no-match">No matching city found</li>
+                    )}
+                  </ul>
+                )}
+              </div>
             </div>
           </div>
 
@@ -438,277 +505,7 @@ function BirthChartVisualiser() {
   );
 }
 
-/* ── Tool 04 — Janam Kundli Generator (South Indian Style) ── */
-function KundliTool() {
-  const [form, setForm] = useState({ name: '', gender: 'Male', day: '', month: '', year: '', hrs: '', min: '', sec: '', place: '' });
-  const [result, setResult] = useState(null);
-  const canvasRef = useRef(null);
 
-  const update = (key, val) => setForm(prev => ({ ...prev, [key]: val }));
-
-  const generateKundli = () => {
-    const { name, day, month, year, hrs, min, sec, place } = form;
-    if (!name.trim() || !day || !month || !year || !hrs || !place.trim()) return;
-
-    const d = parseInt(day), m = parseInt(month), y = parseInt(year);
-    const h = parseInt(hrs) || 0, mi = parseInt(min) || 0, s = parseInt(sec) || 0;
-
-    // Approximate Sun longitude (Vedic / sidereal — subtract ~24° ayanamsa)
-    const dayOfYear = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
-    const sunLongTropical = ((dayOfYear - 80) / 365.25) * 360;
-    const ayanamsa = 24.1; // Lahiri approx for modern dates
-    const sunLong = ((sunLongTropical - ayanamsa) % 360 + 360) % 360;
-
-    // Approximate Moon longitude (very rough — ~13.2° per day from a reference)
-    const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d - 1524.5 + (h + mi / 60 + s / 3600) / 24;
-    const moonLong = ((jd * 13.176358) % 360 + 360) % 360;
-
-    // Approximate Lagna (Ascendant) based on local sidereal time
-    const timeDecimal = h + mi / 60 + s / 3600;
-    const lst = (sunLong + (timeDecimal - 12) * 15 + 360) % 360;
-    const lagnaLong = (lst + 360) % 360;
-
-    const lagnaRashi = Math.floor(lagnaLong / 30);
-    const moonRashi = Math.floor(moonLong / 30);
-    const sunRashi = Math.floor(sunLong / 30);
-
-    // Nakshatra calculation (each 13°20' = 13.333°)
-    const moonNakIndex = Math.floor(moonLong / (360 / 27));
-    const moonNak = NAKSHATRAS[moonNakIndex];
-    const nakPada = Math.floor((moonLong % (360 / 27)) / (360 / 108)) + 1;
-
-    // Approximate other planet positions (rough estimates for educational display)
-    const marsLong = ((sunLong + 45 + (jd * 0.524) % 360) % 360 + 360) % 360;
-    const mercLong = ((sunLong + (Math.sin(jd * 0.01) * 28)) % 360 + 360) % 360;
-    const jupLong = ((jd * 0.0831) % 360 + 360) % 360;
-    const venLong = ((sunLong + (Math.sin(jd * 0.008) * 46)) % 360 + 360) % 360;
-    const satLong = ((jd * 0.0335) % 360 + 360) % 360;
-    const rahuLong = ((360 - (jd * 0.0529) % 360) % 360 + 360) % 360;
-    const ketuLong = (rahuLong + 180) % 360;
-
-    const planetPositions = [
-      { name: 'Su', long: sunLong },
-      { name: 'Mo', long: moonLong },
-      { name: 'Ma', long: marsLong },
-      { name: 'Me', long: mercLong },
-      { name: 'Ju', long: jupLong },
-      { name: 'Ve', long: venLong },
-      { name: 'Sa', long: satLong },
-      { name: 'Ra', long: rahuLong },
-      { name: 'Ke', long: ketuLong },
-    ];
-
-    // Build houses (South Indian style — Lagna in its rashi position)
-    const houses = Array(12).fill(null).map(() => []);
-    planetPositions.forEach(p => {
-      const houseIdx = ((Math.floor(p.long / 30) - lagnaRashi + 12) % 12);
-      houses[houseIdx].push(p.name);
-    });
-
-    setResult({
-      name, gender: form.gender, place,
-      dob: `${d}/${m}/${y}`,
-      tob: `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}`,
-      lagnaRashi, moonRashi, sunRashi,
-      moonNak, nakPada,
-      nakLord: NAKSHATRA_LORDS[moonNakIndex],
-      houses, planetPositions,
-    });
-
-    // Draw chart
-    setTimeout(() => drawKundliChart(houses, lagnaRashi), 50);
-  };
-
-  const drawKundliChart = (houses, lagnaRashi) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = 360, ht = 360;
-    canvas.width = w; canvas.height = ht;
-    ctx.clearRect(0, 0, w, ht);
-
-    const cellW = w / 4, cellH = ht / 4;
-
-    // Background
-    ctx.fillStyle = 'rgba(232,198,68,0.04)';
-    ctx.fillRect(0, 0, w, ht);
-
-    // Draw grid lines
-    ctx.strokeStyle = 'rgba(99,108,60,0.25)';
-    ctx.lineWidth = 1;
-    for (let r = 0; r <= 4; r++) {
-      ctx.beginPath(); ctx.moveTo(0, r * cellH); ctx.lineTo(w, r * cellH); ctx.stroke();
-    }
-    for (let c = 0; c <= 4; c++) {
-      ctx.beginPath(); ctx.moveTo(c * cellW, 0); ctx.lineTo(c * cellW, ht); ctx.stroke();
-    }
-
-    // South Indian house positions (fixed rashi layout)
-    const positions = [
-      [1,0],[2,0],[3,0],[3,1],[3,2],[3,3],
-      [2,3],[1,3],[0,3],[0,2],[0,1],[0,0]
-    ];
-
-    // Draw rashi names and planets in each house
-    for (let i = 0; i < 12; i++) {
-      const rashiIdx = (lagnaRashi + i) % 12;
-      const pos = positions[rashiIdx];
-      const x = pos[0] * cellW, y = pos[1] * cellH;
-
-      // Rashi number
-      ctx.font = '600 9px Inter';
-      ctx.fillStyle = 'rgba(99,108,60,0.4)';
-      ctx.textAlign = 'left';
-      ctx.fillText(RASHI_HINDI[rashiIdx], x + 4, y + 13);
-
-      // Asc marker for lagna house
-      if (i === 0) {
-        ctx.font = 'bold 8px Inter';
-        ctx.fillStyle = '#e8c644';
-        ctx.fillText('Asc', x + cellW - 24, y + 12);
-      }
-
-      // Planets in this house
-      const planetsInHouse = houses[i];
-      if (planetsInHouse.length > 0) {
-        ctx.font = 'bold 11px Inter';
-        ctx.fillStyle = '#636c3c';
-        ctx.textAlign = 'center';
-        const label = planetsInHouse.join(' ');
-        ctx.fillText(label, x + cellW / 2, y + cellH / 2 + 4);
-      }
-    }
-
-    // Center label
-    ctx.fillStyle = 'rgba(232,198,68,0.12)';
-    ctx.fillRect(cellW, cellH, cellW * 2, cellH * 2);
-    ctx.font = 'italic 15px Cormorant Garamond';
-    ctx.fillStyle = 'rgba(99,108,60,0.3)';
-    ctx.textAlign = 'center';
-    ctx.fillText('जन्म कुंडली', w / 2, ht / 2 - 4);
-    ctx.font = 'italic 10px Inter';
-    ctx.fillText('Janam Kundli', w / 2, ht / 2 + 12);
-    ctx.textAlign = 'start';
-  };
-
-  return (
-    <div className="calc-card">
-      <span className="calc-card-tag">Tool 04</span>
-      <div className="calc-inner">
-        <div>
-          <h3 className="calc-h"><i className="fas fa-dharmachakra"></i> Janam Kundli Generator</h3>
-          <p className="calc-sub">Generate your Janam Kundli (Birth Chart) in the Vedic tradition. Enter your birth details to see your Lagna chart, Rashi, and Nakshatra — just like a traditional Jyotish reading.</p>
-
-          <div className="kundli-form">
-            <div className="field-wrap">
-              <label htmlFor="kundli-name">Full Name</label>
-              <input type="text" id="kundli-name" value={form.name} onChange={(e) => update('name', e.target.value)} placeholder="Enter your full name" />
-            </div>
-
-            <div className="field-wrap">
-              <label htmlFor="kundli-gender">Gender</label>
-              <select id="kundli-gender" className="kundli-select" value={form.gender} onChange={(e) => update('gender', e.target.value)}>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-              </select>
-            </div>
-
-            <div className="field-wrap">
-              <label>Date of Birth <span className="field-hint">(DD / MM / YYYY)</span></label>
-              <div className="kundli-row-3">
-                <input type="number" placeholder="Day" min="1" max="31" value={form.day} onChange={(e) => update('day', e.target.value)} />
-                <input type="number" placeholder="Month" min="1" max="12" value={form.month} onChange={(e) => update('month', e.target.value)} />
-                <input type="number" placeholder="Year" min="1900" max="2100" value={form.year} onChange={(e) => update('year', e.target.value)} />
-              </div>
-            </div>
-
-            <div className="field-wrap">
-              <label>Time of Birth <span className="field-hint">(Enter in 24-hour format)</span></label>
-              <div className="kundli-row-2">
-                <input type="number" placeholder="Hours (0–23)" min="0" max="23" value={form.hrs} onChange={(e) => update('hrs', e.target.value)} />
-                <input type="number" placeholder="Minutes (0–59)" min="0" max="59" value={form.min} onChange={(e) => update('min', e.target.value)} />
-              </div>
-            </div>
-
-            <div className="field-wrap">
-              <label htmlFor="kundli-place">Place of Birth</label>
-              <input type="text" id="kundli-place" value={form.place} onChange={(e) => update('place', e.target.value)} placeholder="e.g. Vapi, Gujarat" />
-            </div>
-          </div>
-
-          <button className="btn-primary btn-full" onClick={generateKundli}>
-            Generate Kundli <i className="fas fa-arrow-right"></i>
-          </button>
-
-          <p className="calc-note">This is an approximate educational chart. For a precise Kundli with accurate planetary positions, <a href="#contact">book a full Vedic Astrology session →</a></p>
-
-          <div className="calc-sloka" style={{ marginTop: '18px' }}>
-            <p>ज्योतिषां सूर्यो गतिः</p>
-            <cite>The Sun is the soul of all movement — Rig Veda</cite>
-          </div>
-        </div>
-
-        <div className="chart-col">
-          <div className={`calc-result kundli-result${result ? ' show' : ''}`}>
-            {result && (
-              <>
-                <div className="kundli-info-grid">
-                  <div className="kundli-info-item">
-                    <span className="res-label">Name</span>
-                    <p className="kundli-val">{result.name}</p>
-                  </div>
-                  <div className="kundli-info-item">
-                    <span className="res-label">Date of Birth</span>
-                    <p className="kundli-val">{result.dob}</p>
-                  </div>
-                  <div className="kundli-info-item">
-                    <span className="res-label">Time of Birth</span>
-                    <p className="kundli-val">{result.tob}</p>
-                  </div>
-                  <div className="kundli-info-item">
-                    <span className="res-label">Place</span>
-                    <p className="kundli-val">{result.place}</p>
-                  </div>
-                </div>
-
-                <div className="kundli-chart-wrap">
-                  <canvas ref={canvasRef}></canvas>
-                </div>
-
-                <div className="kundli-details-grid">
-                  <div className="kundli-detail-chip">
-                    <span className="res-label">Lagna (Ascendant)</span>
-                    <span className="kundli-rashi">{RASHIS[result.lagnaRashi]}</span>
-                    <span className="kundli-rashi-hi">{RASHI_HINDI[result.lagnaRashi]}</span>
-                  </div>
-                  <div className="kundli-detail-chip">
-                    <span className="res-label">Moon Sign (Rashi)</span>
-                    <span className="kundli-rashi">{RASHIS[result.moonRashi]}</span>
-                    <span className="kundli-rashi-hi">{RASHI_HINDI[result.moonRashi]}</span>
-                  </div>
-                  <div className="kundli-detail-chip">
-                    <span className="res-label">Sun Sign</span>
-                    <span className="kundli-rashi">{RASHIS[result.sunRashi]}</span>
-                    <span className="kundli-rashi-hi">{RASHI_HINDI[result.sunRashi]}</span>
-                  </div>
-                  <div className="kundli-detail-chip">
-                    <span className="res-label">Nakshatra</span>
-                    <span className="kundli-rashi">{result.moonNak} (Pada {result.nakPada})</span>
-                    <span className="kundli-rashi-hi">Lord: {result.nakLord}</span>
-                  </div>
-                </div>
-
-                <p className="res-cta">
-                  This is an approximate Kundli. For precise planetary positions and detailed Dasha analysis, <a href="#contact">book your personal Vedic Astrology session →</a>
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Calculators() {
   const sectionRef = useRef(null);
@@ -741,7 +538,6 @@ export default function Calculators() {
         <BirthNumberCalc />
         <NameNumberCalc />
         <BirthChartVisualiser />
-        <KundliTool />
       </div>
     </section>
   );

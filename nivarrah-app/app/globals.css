@@ -1071,6 +1071,82 @@ button { font-family: var(--ff-body); }
   margin-top: 2px;
 }
 
+/* ── PLACE SEARCH DROPDOWN ──────────────────────────────── */
+.place-select-wrap {
+  position: relative;
+}
+.place-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--r) var(--r);
+  box-shadow: 0 12px 36px rgba(99,108,60,0.12);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.place-dropdown::-webkit-scrollbar {
+  width: 5px;
+}
+.place-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+.place-dropdown::-webkit-scrollbar-thumb {
+  background: rgba(99,108,60,0.2);
+  border-radius: 3px;
+}
+.place-option {
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  color: var(--olive);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  border-bottom: 1px solid rgba(99,108,60,0.06);
+}
+.place-option:last-child { border-bottom: none; }
+.place-option:hover {
+  background: rgba(232,198,68,0.12);
+  color: var(--olive);
+}
+.place-option.selected {
+  background: rgba(232,198,68,0.18);
+  font-weight: 600;
+}
+.place-no-match {
+  color: var(--ink-soft);
+  font-style: italic;
+  cursor: default;
+  text-align: center;
+}
+.place-no-match:hover { background: transparent; }
+
+/* ── TIME INPUT STYLING ────────────────────────────────── */
+.field-wrap input[type="time"] {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--olive);
+  font-family: var(--ff-body);
+  font-size: 0.9rem;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field-wrap input[type="time"]:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(232,198,68,0.18);
+}
+
 /* ── NORTH INDIAN DIAMOND CHART ─────────────────────────── */
 .ni-kundli-wrap {
   margin: 18px 0;
