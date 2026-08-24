@@ -254,23 +254,162 @@ function NorthIndianChart({ houses, lagnaRashi }) {
   );
 }
 
-/* ── Popular Indian cities for place of birth ── */
+/* ── Comprehensive list of Indian cities across all States & UTs ── */
 const INDIAN_CITIES = [
-  'Mumbai, Maharashtra','Delhi, Delhi','Bangalore, Karnataka','Hyderabad, Telangana',
-  'Ahmedabad, Gujarat','Chennai, Tamil Nadu','Kolkata, West Bengal','Pune, Maharashtra',
-  'Jaipur, Rajasthan','Lucknow, Uttar Pradesh','Kanpur, Uttar Pradesh','Nagpur, Maharashtra',
-  'Indore, Madhya Pradesh','Thane, Maharashtra','Bhopal, Madhya Pradesh','Visakhapatnam, Andhra Pradesh',
-  'Patna, Bihar','Vadodara, Gujarat','Surat, Gujarat','Rajkot, Gujarat',
-  'Vapi, Gujarat','Ludhiana, Punjab','Agra, Uttar Pradesh','Nashik, Maharashtra',
-  'Varanasi, Uttar Pradesh','Meerut, Uttar Pradesh','Allahabad, Uttar Pradesh','Amritsar, Punjab',
-  'Ranchi, Jharkhand','Jodhpur, Rajasthan','Coimbatore, Tamil Nadu','Madurai, Tamil Nadu',
-  'Gwalior, Madhya Pradesh','Vijayawada, Andhra Pradesh','Chandigarh, Chandigarh',
-  'Mysore, Karnataka','Hubli, Karnataka','Guwahati, Assam','Jabalpur, Madhya Pradesh',
-  'Dehradun, Uttarakhand','Raipur, Chhattisgarh','Kochi, Kerala','Trivandrum, Kerala',
-  'Aurangabad, Maharashtra','Solapur, Maharashtra','Udaipur, Rajasthan','Bikaner, Rajasthan',
-  'Bhavnagar, Gujarat','Junagadh, Gujarat','Navi Mumbai, Maharashtra','Palghar, Maharashtra',
-  'Daman, Daman and Diu','Silvassa, Dadra and Nagar Haveli','Gandhidham, Gujarat',
-  'Anand, Gujarat','Navsari, Gujarat','Bharuch, Gujarat','Jamnagar, Gujarat',
+  // Andhra Pradesh
+  'Visakhapatnam, Andhra Pradesh', 'Vijayawada, Andhra Pradesh', 'Guntur, Andhra Pradesh', 'Nellore, Andhra Pradesh',
+  'Kurnool, Andhra Pradesh', 'Kakinada, Andhra Pradesh', 'Tirupati, Andhra Pradesh', 'Rajahmundry, Andhra Pradesh',
+  'Kadapa, Andhra Pradesh', 'Anantapur, Andhra Pradesh', 'Vizianagaram, Andhra Pradesh', 'Eluru, Andhra Pradesh',
+  'Ongole, Andhra Pradesh', 'Nandyal, Andhra Pradesh', 'Machilipatnam, Andhra Pradesh', 'Tenali, Andhra Pradesh',
+  'Proddatur, Andhra Pradesh', 'Chittoor, Andhra Pradesh', 'Hindupur, Andhra Pradesh', 'Bhimavaram, Andhra Pradesh',
+
+  // Arunachal Pradesh
+  'Itanagar, Arunachal Pradesh', 'Naharlagun, Arunachal Pradesh', 'Pasighat, Arunachal Pradesh', 'Tawang, Arunachal Pradesh',
+  'Ziro, Arunachal Pradesh', 'Tezu, Arunachal Pradesh', 'Along, Arunachal Pradesh', 'Bomdila, Arunachal Pradesh',
+
+  // Assam
+  'Guwahati, Assam', 'Silchar, Assam', 'Dibrugarh, Assam', 'Jorhat, Assam', 'Nagaon, Assam', 'Tinsukia, Assam',
+  'Tezpur, Assam', 'Bongaigaon, Assam', 'Dhubri, Assam', 'Diphu, Assam', 'North Lakhimpur, Assam', 'Karimganj, Assam',
+  'Sivasagar, Assam', 'Goalpara, Assam', 'Barpeta, Assam',
+
+  // Bihar
+  'Patna, Bihar', 'Gaya, Bihar', 'Bhagalpur, Bihar', 'Muzaffarpur, Bihar', 'Purnia, Bihar', 'Darbhanga, Bihar',
+  'Bihar Sharif, Bihar', 'Arrah, Bihar', 'Begusarai, Bihar', 'Katihar, Bihar', 'Munger, Bihar', 'Chhapra, Bihar',
+  'Samastipur, Bihar', 'Bettiah, Bihar', 'Sasaram, Bihar', 'Hajipur, Bihar', 'Dehri, Bihar', 'Siwan, Bihar',
+  'Motihari, Bihar', 'Nawada, Bihar', 'Buxar, Bihar', 'Kishanganj, Bihar', 'Sitamarhi, Bihar',
+
+  // Chhattisgarh
+  'Raipur, Chhattisgarh', 'Bhilai, Chhattisgarh', 'Bilaspur, Chhattisgarh', 'Korba, Chhattisgarh',
+  'Rajnandgaon, Chhattisgarh', 'Jagdalpur, Chhattisgarh', 'Ambikapur, Chhattisgarh', 'Durg, Chhattisgarh',
+  'Dhamtari, Chhattisgarh', 'Raigarh, Chhattisgarh', 'Chirmiri, Chhattisgarh', 'Mahasamund, Chhattisgarh',
+
+  // Goa
+  'Panaji, Goa', 'Margao, Goa', 'Vasco da Gama, Goa', 'Mapusa, Goa', 'Ponda, Goa', 'Bicholim, Goa',
+
+  // Gujarat
+  'Ahmedabad, Gujarat', 'Surat, Gujarat', 'Vadodara, Gujarat', 'Rajkot, Gujarat', 'Bhavnagar, Gujarat',
+  'Jamnagar, Gujarat', 'Junagadh, Gujarat', 'Gandhinagar, Gujarat', 'Nadiad, Gujarat', 'Gandhidham, Gujarat',
+  'Anand, Gujarat', 'Morbi, Gujarat', 'Mehsana, Gujarat', 'Surendranagar, Gujarat', 'Patan, Gujarat',
+  'Amreli, Gujarat', 'Palanpur, Gujarat', 'Vapi, Gujarat', 'Navsari, Gujarat', 'Bharuch, Gujarat',
+  'Porbandar, Gujarat', 'Godhra, Gujarat', 'Bhuj, Gujarat', 'Ankleshwar, Gujarat', 'Botad, Gujarat',
+  'Veraval, Gujarat', 'Dahod, Gujarat', 'Valsad, Gujarat', 'Gondal, Gujarat', 'Vyara, Gujarat',
+
+  // Haryana
+  'Faridabad, Haryana', 'Gurgaon (Gurugram), Haryana', 'Panipat, Haryana', 'Ambala, Haryana', 'Yamunanagar, Haryana',
+  'Rohtak, Haryana', 'Hisar, Haryana', 'Karnal, Haryana', 'Sonipat, Haryana', 'Panchkula, Haryana',
+  'Bhiwani, Haryana', 'Sirsa, Haryana', 'Bahadurgarh, Haryana', 'Jind, Haryana', 'Thanesar, Haryana',
+  'Rewari, Haryana', 'Kaithal, Haryana', 'Palwal, Haryana',
+
+  // Himachal Pradesh
+  'Shimla, Himachal Pradesh', 'Dharamshala, Himachal Pradesh', 'Solan, Himachal Pradesh', 'Mandi, Himachal Pradesh',
+  'Bilaspur, Himachal Pradesh', 'Kullu, Himachal Pradesh', 'Hamirpur, Himachal Pradesh', 'Una, Himachal Pradesh',
+  'Palampur, Himachal Pradesh', 'Baddi, Himachal Pradesh', 'Chamba, Himachal Pradesh', 'Manali, Himachal Pradesh',
+
+  // Jharkhand
+  'Ranchi, Jharkhand', 'Jamshedpur, Jharkhand', 'Dhanbad, Jharkhand', 'Bokaro, Jharkhand', 'Deoghar, Jharkhand',
+  'Hazaribagh, Jharkhand', 'Giridih, Jharkhand', 'Ramgarh, Jharkhand', 'Medininagar, Jharkhand', 'Chirkunda, Jharkhand',
+
+  // Karnataka
+  'Bangalore (Bengaluru), Karnataka', 'Mysore (Mysuru), Karnataka', 'Hubli-Dharwad, Karnataka', 'Mangalore (Mangaluru), Karnataka',
+  'Belgaum (Belagavi), Karnataka', 'Gulbarga (Kalaburagi), Karnataka', 'Davanagere, Karnataka', 'Bellary (Ballari), Karnataka',
+  'Shimoga (Shivamogga), Karnataka', 'Tumkur (Tumakuru), Karnataka', 'Bijapur (Vijayapura), Karnataka', 'Raichur, Karnataka',
+  'Bidar, Karnataka', 'Hospet (Hosapete), Karnataka', 'Hassan, Karnataka', 'Gadag, Karnataka', 'Udupi, Karnataka',
+  'Kolar, Karnataka', 'Mandya, Karnataka', 'Chikmagalur, Karnataka',
+
+  // Kerala
+  'Trivandrum (Thiruvananthapuram), Kerala', 'Kochi (Cochin), Kerala', 'Kozhikode (Calicut), Kerala', 'Kollam, Kerala',
+  'Thrissur, Kerala', 'Kannur, Kerala', 'Alappuzha (Alleppey), Kerala', 'Kottayam, Kerala', 'Palakkad, Kerala',
+  'Manjeri, Kerala', 'Thalassery, Kerala', 'Ponnani, Kerala', 'Malappuram, Kerala', 'Kasaragod, Kerala',
+
+  // Madhya Pradesh
+  'Bhopal, Madhya Pradesh', 'Indore, Madhya Pradesh', 'Jabalpur, Madhya Pradesh', 'Gwalior, Madhya Pradesh',
+  'Ujjain, Madhya Pradesh', 'Sagar, Madhya Pradesh', 'Dewas, Madhya Pradesh', 'Satna, Madhya Pradesh',
+  'Ratlam, Madhya Pradesh', 'Rewa, Madhya Pradesh', 'Katni, Madhya Pradesh', 'Singrauli, Madhya Pradesh',
+  'Burhanpur, Madhya Pradesh', 'Khandwa, Madhya Pradesh', 'Bhind, Madhya Pradesh', 'Chhindwara, Madhya Pradesh',
+  'Guna, Madhya Pradesh', 'Shivpuri, Madhya Pradesh', 'Vidisha, Madhya Pradesh', 'Chhatarpur, Madhya Pradesh',
+  'Damoh, Madhya Pradesh', 'Mandsaur, Madhya Pradesh', 'Khargone, Madhya Pradesh', 'Neemuch, Madhya Pradesh',
+
+  // Maharashtra
+  'Mumbai, Maharashtra', 'Pune, Maharashtra', 'Nagpur, Maharashtra', 'Thane, Maharashtra',
+  'Pimpri-Chinchwad, Maharashtra', 'Nashik, Maharashtra', 'Kalyan-Dombivli, Maharashtra', 'Vasai-Virar, Maharashtra',
+  'Chhatrapati Sambhaji Nagar (Aurangabad), Maharashtra', 'Navi Mumbai, Maharashtra', 'Solapur, Maharashtra',
+  'Mira-Bhayandar, Maharashtra', 'Bhiwandi, Maharashtra', 'Amravati, Maharashtra', 'Nanded, Maharashtra',
+  'Kolhapur, Maharashtra', 'Ulhasnagar, Maharashtra', 'Sangli, Maharashtra', 'Malegaon, Maharashtra',
+  'Jalgaon, Maharashtra', 'Akola, Maharashtra', 'Latur, Maharashtra', 'Dhule, Maharashtra',
+  'Ahilya Nagar (Ahmednagar), Maharashtra', 'Chandrapur, Maharashtra', 'Parbhani, Maharashtra',
+  'Ichalkaranji, Maharashtra', 'Jalna, Maharashtra', 'Ambarnath, Maharashtra', 'Bhusawal, Maharashtra',
+  'Panvel, Maharashtra', 'Badlapur, Maharashtra', 'Beed, Maharashtra', 'Gondia, Maharashtra',
+  'Satara, Maharashtra', 'Yavatmal, Maharashtra', 'Dharashiv (Osmanabad), Maharashtra', 'Nandurbar, Maharashtra',
+  'Wardha, Maharashtra', 'Palghar, Maharashtra', 'Ratnagiri, Maharashtra', 'Sindhudurg, Maharashtra',
+
+  // Manipur, Meghalaya, Mizoram, Nagaland
+  'Imphal, Manipur', 'Churachandpur, Manipur', 'Shillong, Meghalaya', 'Tura, Meghalaya',
+  'Aizawl, Mizoram', 'Lunglei, Mizoram', 'Kohima, Nagaland', 'Dimapur, Nagaland', 'Mokokchung, Nagaland',
+
+  // Odisha
+  'Bhubaneswar, Odisha', 'Cuttack, Odisha', 'Rourkela, Odisha', 'Berhampur, Odisha', 'Sambalpur, Odisha',
+  'Puri, Odisha', 'Balasore, Odisha', 'Bhadrak, Odisha', 'Baripada, Odisha', 'Jharsuguda, Odisha',
+
+  // Punjab
+  'Ludhiana, Punjab', 'Amritsar, Punjab', 'Jalandhar, Punjab', 'Patiala, Punjab', 'Bathinda, Punjab',
+  'Mohali (SAS Nagar), Punjab', 'Hoshiarpur, Punjab', 'Batala, Punjab', 'Pathankot, Punjab', 'Moga, Punjab',
+  'Abohar, Punjab', 'Khanna, Punjab', 'Phagwara, Punjab', 'Muktsar, Punjab', 'Barnala, Punjab',
+  'Firozpur, Punjab', 'Kapurthala, Punjab',
+
+  // Rajasthan
+  'Jaipur, Rajasthan', 'Jodhpur, Rajasthan', 'Kota, Rajasthan', 'Bikaner, Rajasthan', 'Ajmer, Rajasthan',
+  'Udaipur, Rajasthan', 'Bhilwara, Rajasthan', 'Alwar, Rajasthan', 'Bharatpur, Rajasthan', 'Sikar, Rajasthan',
+  'Pali, Rajasthan', 'Sri Ganganagar, Rajasthan', 'Jhunjhunu, Rajasthan', 'Hanumangarh, Rajasthan',
+  'Beawar, Rajasthan', 'Chittorgarh, Rajasthan', 'Kishangarh, Rajasthan', 'Tonk, Rajasthan',
+  'Sawai Madhopur, Rajasthan', 'Nagaur, Rajasthan', 'Dholpur, Rajasthan', 'Churu, Rajasthan',
+  'Bundi, Rajasthan', 'Barmer, Rajasthan', 'Jaisalmer, Rajasthan',
+
+  // Sikkim, Tripura
+  'Gangtok, Sikkim', 'Agartala, Tripura', 'Udaipur, Tripura', 'Dharmanagar, Tripura',
+
+  // Tamil Nadu
+  'Chennai, Tamil Nadu', 'Coimbatore, Tamil Nadu', 'Madurai, Tamil Nadu', 'Tiruchirappalli (Trichy), Tamil Nadu',
+  'Salem, Tamil Nadu', 'Tiruppur, Tamil Nadu', 'Erode, Tamil Nadu', 'Vellore, Tamil Nadu',
+  'Tirunelveli, Tamil Nadu', 'Thoothukudi (Tuticorin), Tamil Nadu', 'Dindigul, Tamil Nadu', 'Thanjavur, Tamil Nadu',
+  'Ranipet, Tamil Nadu', 'Sivakasi, Tamil Nadu', 'Karur, Tamil Nadu', 'Udhagamandalam (Ooty), Tamil Nadu',
+  'Hosur, Tamil Nadu', 'Nagercoil, Tamil Nadu', 'Kanchipuram, Tamil Nadu', 'Karaikudi, Tamil Nadu',
+  'Neyveli, Tamil Nadu', 'Cuddalore, Tamil Nadu', 'Kumbakonam, Tamil Nadu', 'Tiruvannamalai, Tamil Nadu',
+
+  // Telangana
+  'Hyderabad, Telangana', 'Warangal, Telangana', 'Nizamabad, Telangana', 'Khammam, Telangana',
+  'Karimnagar, Telangana', 'Ramagundam, Telangana', 'Mahbubnagar, Telangana', 'Nalgonda, Telangana',
+  'Adilabad, Telangana', 'Suryapet, Telangana', 'Siddipet, Telangana',
+
+  // Uttar Pradesh
+  'Lucknow, Uttar Pradesh', 'Kanpur, Uttar Pradesh', 'Ghaziabad, Uttar Pradesh', 'Agra, Uttar Pradesh',
+  'Varanasi, Uttar Pradesh', 'Meerut, Uttar Pradesh', 'Prayagraj (Allahabad), Uttar Pradesh', 'Bareilly, Uttar Pradesh',
+  'Aligarh, Uttar Pradesh', 'Moradabad, Uttar Pradesh', 'Saharanpur, Uttar Pradesh', 'Gorakhpur, Uttar Pradesh',
+  'Noida, Uttar Pradesh', 'Firozabad, Uttar Pradesh', 'Jhansi, Uttar Pradesh', 'Muzaffarnagar, Uttar Pradesh',
+  'Mathura, Uttar Pradesh', 'Budaun, Uttar Pradesh', 'Rampur, Uttar Pradesh', 'Shahjahanpur, Uttar Pradesh',
+  'Farrukhabad, Uttar Pradesh', 'Ayodhya, Uttar Pradesh', 'Mau, Uttar Pradesh', 'Hapur, Uttar Pradesh',
+  'Greater Noida, Uttar Pradesh', 'Etawah, Uttar Pradesh', 'Mirzapur, Uttar Pradesh', 'Bulandshahr, Uttar Pradesh',
+  'Sambhal, Uttar Pradesh', 'Amroha, Uttar Pradesh', 'Hardoi, Uttar Pradesh', 'Fatehpur, Uttar Pradesh',
+  'Raebareli, Uttar Pradesh', 'Orai, Uttar Pradesh', 'Sitapur, Uttar Pradesh', 'Bahraich, Uttar Pradesh',
+  'Unnao, Uttar Pradesh', 'Jaunpur, Uttar Pradesh', 'Lakhimpur, Uttar Pradesh', 'Hathras, Uttar Pradesh',
+  'Banda, Uttar Pradesh', 'Pilibhit, Uttar Pradesh', 'Basti, Uttar Pradesh', 'Ghazipur, Uttar Pradesh', 'Gonda, Uttar Pradesh',
+
+  // Uttarakhand
+  'Dehradun, Uttarakhand', 'Haridwar, Uttarakhand', 'Roorkee, Uttarakhand', 'Haldwani, Uttarakhand',
+  'Rudrapur, Uttarakhand', 'Kashipur, Uttarakhand', 'Rishikesh, Uttarakhand', 'Nainital, Uttarakhand',
+
+  // West Bengal
+  'Kolkata, West Bengal', 'Howrah, West Bengal', 'Asansol, West Bengal', 'Siliguri, West Bengal',
+  'Durgapur, West Bengal', 'Bardhaman, West Bengal', 'Malda, West Bengal', 'Baharampur, West Bengal',
+  'Habra, West Bengal', 'Kharagpur, West Bengal', 'Shantipur, West Bengal', 'Dankuni, West Bengal',
+  'Haldia, West Bengal', 'Raiganj, West Bengal', 'Krishnanagar, West Bengal', 'Nabadwip, West Bengal',
+  'Midnapore, West Bengal', 'Jalpaiguri, West Bengal', 'Balurghat, West Bengal', 'Bankura, West Bengal',
+
+  // Union Territories
+  'Port Blair, Andaman and Nicobar Islands', 'Chandigarh, Chandigarh', 'Daman, Daman and Diu',
+  'Diu, Daman and Diu', 'Silvassa, Dadra and Nagar Haveli', 'Delhi, Delhi', 'New Delhi, Delhi',
+  'Srinagar, Jammu and Kashmir', 'Jammu, Jammu and Kashmir', 'Anantnag, Jammu and Kashmir',
+  'Baramulla, Jammu and Kashmir', 'Udhampur, Jammu and Kashmir', 'Kathua, Jammu and Kashmir',
+  'Leh, Ladakh', 'Kargil, Ladakh', 'Kavaratti, Lakshadweep', 'Puducherry, Puducherry', 'Karaikal, Puducherry'
 ];
 
 /* ── Tool 03 — North Indian Birth Chart Visualiser ── */
@@ -401,8 +540,8 @@ function BirthChartVisualiser() {
                   value={placeSearch}
                   onChange={(e) => {
                     setPlaceSearch(e.target.value);
+                    update('place', e.target.value);
                     setShowPlaceDropdown(true);
-                    if (!e.target.value) update('place', '');
                   }}
                   onFocus={() => setShowPlaceDropdown(true)}
                   placeholder="Search city… e.g. Vapi, Gujarat"
