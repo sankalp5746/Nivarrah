@@ -196,56 +196,209 @@ const NAKSHATRAS = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra'
 const NAKSHATRA_LORDS = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
 
 /* ── North Indian Diamond Chart (SVG) ── */
-const NI_HOUSES = [
-  /* H1  top-left outer    */ { poly: '200,15 110,110 200,110',       cx: 170, cy: 78  },
-  /* H2  inner TL corner   */ { poly: '110,110 200,110 110,200',      cx: 140, cy: 140 },
-  /* H3  left-upper outer  */ { poly: '15,200 110,110 110,200',       cx: 78,  cy: 170 },
-  /* H4  left-lower outer  */ { poly: '15,200 110,200 110,290',       cx: 78,  cy: 230 },
-  /* H5  inner BL corner   */ { poly: '110,290 110,200 200,290',      cx: 140, cy: 260 },
-  /* H6  bottom-left outer */ { poly: '200,385 200,290 110,290',      cx: 170, cy: 322 },
-  /* H7  bottom-right outer*/ { poly: '200,385 290,290 200,290',      cx: 230, cy: 322 },
-  /* H8  inner BR corner   */ { poly: '290,290 200,290 290,200',      cx: 260, cy: 260 },
-  /* H9  right-lower outer */ { poly: '385,200 290,200 290,290',      cx: 322, cy: 230 },
-  /* H10 right-upper outer */ { poly: '385,200 290,110 290,200',      cx: 322, cy: 170 },
-  /* H11 inner TR corner   */ { poly: '290,110 290,200 200,110',      cx: 260, cy: 140 },
-  /* H12 top-right outer   */ { poly: '200,15 200,110 290,110',       cx: 230, cy: 78  },
-];
+/*
+  Traditional North Indian Kundli layout (reference image):
+  
+  Structure = outer rectangle + 2 corner diagonals + midpoint diamond.
+  These lines naturally divide the square into 12 house compartments.
+  
+  House numbering (fixed positions, starting from top-center):
+  
+         ┌────────┬────────┐
+         │ H2     │    H12 │
+         │   ╲    │   ╱    │
+         │    ╲   │  ╱     │
+         │ H3  ╲  │ ╱  H11│
+         ├──────╲─┼╱───────┤
+         │ H4  ╱  │ ╲  H10│
+         │    ╱   │  ╲     │
+         │   ╱    │   ╲    │
+         │ H5     │    H9  │
+         ├────────┼────────┤
+         │ H6     │    H8  │
+         └────────┴────────┘
+         
+  Center diamond = H1 (Ascendant/Lagna)
+  Bottom center diamond = H7
+*/
 
 function NorthIndianChart({ houses, lagnaRashi }) {
+  const S = 500;
+  const P = 20;
+  const M = S / 2; // 250
+
+  // Outer square corners
+  const TL = [P, P];             // (20, 20)
+  const TR = [S - P, P];         // (480, 20)
+  const BL = [P, S - P];         // (20, 480)
+  const BR = [S - P, S - P];     // (480, 480)
+
+  // Midpoint vertices of the inner diamond
+  const TM = [M, P];             // (250, 20)
+  const MR = [S - P, M];         // (480, 250)
+  const BM = [M, S - P];         // (250, 480)
+  const ML = [P, M];             // (20, 250)
+
+  // Center intersection
+  const IC = [M, M];             // (250, 250)
+
+  // Intersection points where diagonals cross the diamond edges
+  const ITL = [(P + M) / 2, (P + M) / 2];             // (135, 135)
+  const ITR = [(M + S - P) / 2, (P + M) / 2];         // (365, 135)
+  const IBL = [(P + M) / 2, (M + S - P) / 2];         // (135, 365)
+  const IBR = [(M + S - P) / 2, (M + S - P) / 2];     // (365, 365)
+
+  // House label centers (H1 is top diamond, H4 is left diamond, H7 is bottom diamond, H10 is right diamond)
+  const housePositions = [
+    /* H1  - Top Diamond */           { cx: 250, cy: 135 },
+    /* H2  - Top-Left Top Triangle */ { cx: 135, cy: 80 },
+    /* H3  - Top-Left Side Triangle */{ cx: 65,  cy: 150 },
+    /* H4  - Left Diamond */          { cx: 135, cy: 250 },
+    /* H5  - Bot-Left Side Triangle */{ cx: 65,  cy: 350 },
+    /* H6  - Bot-Left Bot Triangle */ { cx: 135, cy: 425 },
+    /* H7  - Bottom Diamond */        { cx: 250, cy: 355 },
+    /* H8  - Bot-Right Bot Triangle */{ cx: 365, cy: 425 },
+    /* H9  - Bot-Right Side Triangle*/{ cx: 435, cy: 350 },
+    /* H10 - Right Diamond */         { cx: 365, cy: 250 },
+    /* H11 - Top-Right Side Triangle*/{ cx: 435, cy: 150 },
+    /* H12 - Top-Right Top Triangle */{ cx: 365, cy: 80 },
+  ];
+
+  const strokeColor = 'var(--olive, #3d4a26)';
+  const strokeW = 2;
+
+  // Function to draw an arrow crossing a boundary with a perpendicular tick mark
+  const renderFlowArrow = (cx, cy, angleDeg) => {
+    const rad = (angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+
+    const length = 9;      // half length of shaft
+    const tickLen = 6;     // half length of tick mark
+    const headLen = 5.5;   // arrowhead length
+    const headSpread = 0.55; // angle of arrowhead wings
+
+    // Shaft endpoints
+    const x1 = cx - cos * length;
+    const y1 = cy - sin * length;
+    const x2 = cx + cos * length;
+    const y2 = cy + sin * length;
+
+    // Perpendicular tick mark at center of shaft
+    const px = -sin * tickLen;
+    const py = cos * tickLen;
+
+    // Arrowhead at the tip (x2, y2)
+    const ah1x = x2 - headLen * Math.cos(rad - headSpread);
+    const ah1y = y2 - headLen * Math.sin(rad - headSpread);
+    const ah2x = x2 - headLen * Math.cos(rad + headSpread);
+    const ah2y = y2 - headLen * Math.sin(rad + headSpread);
+
+    return (
+      <g stroke={strokeColor} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.85">
+        {/* Shaft */}
+        <line x1={x1} y1={y1} x2={x2} y2={y2} />
+        {/* Perpendicular tick */}
+        <line x1={cx - px} y1={cy - py} x2={cx + px} y2={cy + py} />
+        {/* Arrowhead */}
+        <line x1={x2} y1={y2} x2={ah1x} y2={ah1y} />
+        <line x1={x2} y1={y2} x2={ah2x} y2={ah2y} />
+      </g>
+    );
+  };
+
+  // 12 counter-clockwise transition arrows on boundaries between houses
+  const arrows = [
+    // 1. Between H1 & H2 (Line TM -> ITL): points up-left (-135°)
+    { cx: (TM[0] + ITL[0]) / 2, cy: (TM[1] + ITL[1]) / 2, angle: -135 },
+    // 2. Between H2 & H3 (Diagonal TL -> ITL): points down-left (135°)
+    { cx: (TL[0] + ITL[0]) / 2, cy: (TL[1] + ITL[1]) / 2, angle: 135 },
+    // 3. Between H3 & H4 (Line ITL -> ML): points down-right (45°)
+    { cx: (ITL[0] + ML[0]) / 2, cy: (ITL[1] + ML[1]) / 2, angle: 45 },
+    // 4. Between H4 & H5 (Line ML -> IBL): points down-left (135°)
+    { cx: (ML[0] + IBL[0]) / 2, cy: (ML[1] + IBL[1]) / 2, angle: 135 },
+    // 5. Between H5 & H6 (Diagonal BL -> IBL): points down-right (45°)
+    { cx: (BL[0] + IBL[0]) / 2, cy: (BL[1] + IBL[1]) / 2, angle: 45 },
+    // 6. Between H6 & H7 (Line IBL -> BM): points up-right (-45°)
+    { cx: (IBL[0] + BM[0]) / 2, cy: (IBL[1] + BM[1]) / 2, angle: -45 },
+    // 7. Between H7 & H8 (Line BM -> IBR): points down-right (45°)
+    { cx: (BM[0] + IBR[0]) / 2, cy: (BM[1] + IBR[1]) / 2, angle: 45 },
+    // 8. Between H8 & H9 (Diagonal BR -> IBR): points up-right (-45°)
+    { cx: (BR[0] + IBR[0]) / 2, cy: (BR[1] + IBR[1]) / 2, angle: -45 },
+    // 9. Between H9 & H10 (Line IBR -> MR): points up-left (-135°)
+    { cx: (IBR[0] + MR[0]) / 2, cy: (IBR[1] + MR[1]) / 2, angle: -135 },
+    // 10. Between H10 & H11 (Line MR -> ITR): points up-right (-45°)
+    { cx: (MR[0] + ITR[0]) / 2, cy: (MR[1] + ITR[1]) / 2, angle: -45 },
+    // 11. Between H11 & H12 (Diagonal TR -> ITR): points up-left (-135°)
+    { cx: (TR[0] + ITR[0]) / 2, cy: (TR[1] + ITR[1]) / 2, angle: -135 },
+    // 12. Between H12 & H1 (Line ITR -> TM): points down-left (135°)
+    { cx: (ITR[0] + TM[0]) / 2, cy: (ITR[1] + TM[1]) / 2, angle: 135 },
+  ];
+
   return (
     <svg
-      viewBox="0 0 400 400"
+      viewBox={`0 0 ${S} ${S}`}
       className="ni-kundli-svg"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect x="0" y="0" width="400" height="400" fill="none" />
-      {NI_HOUSES.map((h, i) => (
-        <polygon
-          key={i}
-          points={h.poly}
-          className={`ni-house ${houses[i]?.length ? 'ni-house--occupied' : ''}`}
-        />
+      {/* ── Outer Border ── */}
+      <rect
+        x={P}
+        y={P}
+        width={S - 2 * P}
+        height={S - 2 * P}
+        fill="#ffffff"
+        stroke={strokeColor}
+        strokeWidth="2.8"
+      />
+
+      {/* ── Corner Diagonals ── */}
+      <line x1={TL[0]} y1={TL[1]} x2={BR[0]} y2={BR[1]} stroke={strokeColor} strokeWidth={strokeW} />
+      <line x1={TR[0]} y1={TR[1]} x2={BL[0]} y2={BL[1]} stroke={strokeColor} strokeWidth={strokeW} />
+
+      {/* ── Inner Diamond ── */}
+      <polygon
+        points={`${TM[0]},${TM[1]} ${MR[0]},${MR[1]} ${BM[0]},${BM[1]} ${ML[0]},${ML[1]}`}
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth={strokeW}
+      />
+
+      {/* ── 12 Flow Arrows ── */}
+      {arrows.map((a, idx) => (
+        <g key={`flow-arrow-${idx}`}>
+          {renderFlowArrow(a.cx, a.cy, a.angle)}
+        </g>
       ))}
-      <polygon points="200,110 290,200 200,290 110,200" className="ni-center" />
-      <polygon points="200,15 385,200 200,385 15,200" fill="none" stroke="var(--olive)" strokeWidth="1.5" />
-      <polygon points="110,110 290,110 290,290 110,290" fill="none" stroke="var(--olive)" strokeWidth="0.8" opacity="0.5" />
-      <polygon points="200,110 290,200 200,290 110,200" fill="none" stroke="var(--olive)" strokeWidth="0.8" opacity="0.5" />
-      <line x1="200" y1="15" x2="200" y2="110" stroke="var(--olive)" strokeWidth="0.8" opacity="0.5" />
-      <line x1="385" y1="200" x2="290" y2="200" stroke="var(--olive)" strokeWidth="0.8" opacity="0.5" />
-      <line x1="200" y1="385" x2="200" y2="290" stroke="var(--olive)" strokeWidth="0.8" opacity="0.5" />
-      <line x1="15" y1="200" x2="110" y2="200" stroke="var(--olive)" strokeWidth="0.8" opacity="0.5" />
-      <text x="200" y="185" textAnchor="middle" className="ni-center-label">Lagna</text>
-      <text x="200" y="203" textAnchor="middle" className="ni-center-label-sub">Ascendant</text>
-      <text x="200" y="220" textAnchor="middle" className="ni-center-label-hi">जन्म कुंडली</text>
-      {NI_HOUSES.map((h, i) => {
-        const planetsInHouse = houses[i] || [];
-        const rashiIdx = (lagnaRashi + i) % 12;
+
+      {/* ── House 1 (Top Diamond): Rising Lagna Ascendant H1 ── */}
+      <g textAnchor="middle">
+        <text x="250" y="104" className="ni-center-label">Rising</text>
+        <text x="250" y="128" className="ni-center-label">Lagna</text>
+        <text x="250" y="152" className="ni-center-label-sub">Ascendant</text>
+        <text x="250" y="174" className="ni-house-num" style={{ fontSize: '18px' }}>H1</text>
+        {houses[0]?.length > 0 && (
+          <text x="250" y="196" className="ni-planet-text">{houses[0].join(' ')}</text>
+        )}
+      </g>
+
+      {/* ── Houses H2 to H12 ── */}
+      {housePositions.slice(1).map((h, i) => {
+        const houseIdx = i + 1; // 1 to 11 (corresponds to H2 to H12)
+        const planetsInHouse = houses[houseIdx] || [];
         return (
-          <g key={i}>
-            <text x={h.cx} y={h.cy - (planetsInHouse.length ? 8 : 2)} textAnchor="middle" className="ni-house-num">H{i + 1}</text>
-            <text x={h.cx} y={h.cy + (planetsInHouse.length ? 2 : 10)} textAnchor="middle" className="ni-rashi-label">{RASHI_HINDI[rashiIdx]}</text>
+          <g key={`house-lbl-${houseIdx}`} textAnchor="middle">
+            <text
+              x={h.cx}
+              y={planetsInHouse.length > 0 ? h.cy - 7 : h.cy + 6}
+              className="ni-house-num"
+            >
+              H{houseIdx + 1}
+            </text>
             {planetsInHouse.length > 0 && (
-              <text x={h.cx} y={h.cy + 16} textAnchor="middle" className="ni-planet-text">{planetsInHouse.join(' ')}</text>
+              <text x={h.cx} y={h.cy + 15} className="ni-planet-text">
+                {planetsInHouse.join(' ')}
+              </text>
             )}
           </g>
         );

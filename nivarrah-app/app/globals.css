@@ -1149,17 +1149,17 @@ button { font-family: var(--ff-body); }
 
 /* ── NORTH INDIAN DIAMOND CHART ─────────────────────────── */
 .ni-kundli-wrap {
-  margin: 18px 0;
+  margin: 24px 0;
   display: flex;
   justify-content: center;
 }
 .ni-kundli-svg {
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
   height: auto;
-  border: 1px solid var(--border);
+  aspect-ratio: 1 / 1;
+  background: var(--white);
   border-radius: var(--r);
-  background: rgba(232,198,68,0.03);
 }
 .ni-house {
   fill: transparent;
@@ -1168,61 +1168,48 @@ button { font-family: var(--ff-body); }
   transition: fill 0.25s ease;
 }
 .ni-house:hover {
-  fill: rgba(232,198,68,0.10);
+  fill: rgba(232,198,68,0.08);
 }
 .ni-house--occupied {
-  fill: rgba(232,198,68,0.06);
+  fill: rgba(232,198,68,0.05);
 }
 .ni-house--occupied:hover {
-  fill: rgba(232,198,68,0.15);
+  fill: rgba(232,198,68,0.12);
 }
 .ni-center {
-  fill: rgba(232,198,68,0.08);
+  fill: rgba(232,198,68,0.06);
   stroke: var(--olive);
-  stroke-width: 0.8;
-  stroke-opacity: 0.5;
+  stroke-width: 2;
 }
 .ni-center-label {
-  font-family: var(--ff-disp);
-  font-size: 16px;
-  font-style: italic;
-  fill: var(--olive);
-  opacity: 0.45;
+  font-family: var(--ff-body, sans-serif);
+  font-size: 19px;
+  font-weight: 500;
+  fill: var(--ink, #1f2415);
+  opacity: 0.9;
+  letter-spacing: -0.01em;
 }
 .ni-center-label-sub {
-  font-family: var(--ff-body);
-  font-size: 10px;
+  font-family: var(--ff-body, sans-serif);
+  font-size: 18px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  fill: var(--olive);
-  opacity: 0.3;
-}
-.ni-center-label-hi {
-  font-family: var(--ff-dev);
-  font-size: 12px;
-  fill: var(--gold);
-  opacity: 0.6;
+  fill: var(--ink, #1f2415);
+  opacity: 0.9;
+  letter-spacing: -0.01em;
 }
 .ni-house-num {
-  font-family: var(--ff-body);
-  font-size: 10px;
-  font-weight: 600;
-  fill: var(--olive);
-  opacity: 0.4;
-}
-.ni-rashi-label {
-  font-family: var(--ff-dev);
-  font-size: 9px;
-  fill: var(--gold);
-  opacity: 0.7;
+  font-family: var(--ff-body, sans-serif);
+  font-size: 19px;
+  font-weight: 500;
+  fill: var(--ink, #1f2415);
+  opacity: 0.85;
 }
 .ni-planet-text {
-  font-family: var(--ff-body);
-  font-size: 10px;
+  font-family: var(--ff-body, sans-serif);
+  font-size: 13px;
   font-weight: 700;
-  fill: var(--olive);
-  opacity: 0.85;
+  fill: var(--gold, #b8860b);
+  opacity: 0.95;
 }
 
 /* ── SESSIONS ────────────────────────────────────────────── */
