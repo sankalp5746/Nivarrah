@@ -195,153 +195,99 @@ const RASHI_HINDI = ['मेष','वृषभ','मिथुन','कर्क'
 const NAKSHATRAS = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
 const NAKSHATRA_LORDS = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury','Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
 
+/* ── Helper to convert numbers to Unicode Superscript (e.g. 4 -> "⁰⁴") ── */
+const SUPERSCRIPTS = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹' };
+function toSuperscript(val) {
+  if (val == null) return '';
+  const str = String(val).padStart(2, '0');
+  return str.split('').map(ch => SUPERSCRIPTS[ch] || ch).join('');
+}
+
+/* ── Navamsa (D9) Rashi Calculation ── */
+function getNavamsaRashi(long) {
+  const rashi = Math.floor(long / 30);
+  const navIndex = Math.floor((long % 30) / (30 / 9));
+  const startRashiByElement = [0, 9, 6, 3]; // Fire -> Aries(0), Earth -> Cap(9), Air -> Libra(6), Water -> Cancer(3)
+  const startRashi = startRashiByElement[rashi % 4];
+  return (startRashi + navIndex) % 12;
+}
+
 /* ── North Indian Diamond Chart (SVG) ── */
-/*
-  Traditional North Indian Kundli layout (reference image):
-  
-  Structure = outer rectangle + 2 corner diagonals + midpoint diamond.
-  These lines naturally divide the square into 12 house compartments.
-  
-  House numbering (fixed positions, starting from top-center):
-  
-         ┌────────┬────────┐
-         │ H2     │    H12 │
-         │   ╲    │   ╱    │
-         │    ╲   │  ╱     │
-         │ H3  ╲  │ ╱  H11│
-         ├──────╲─┼╱───────┤
-         │ H4  ╱  │ ╲  H10│
-         │    ╱   │  ╲     │
-         │   ╱    │   ╲    │
-         │ H5     │    H9  │
-         ├────────┼────────┤
-         │ H6     │    H8  │
-         └────────┴────────┘
-         
-  Center diamond = H1 (Ascendant/Lagna)
-  Bottom center diamond = H7
-*/
+function NorthIndianChart({ houses, lagnaRashi, showDegrees = false }) {
+  const S = 450;
+  const P = 14;
+  const M = S / 2; // 225
 
-function NorthIndianChart({ houses, lagnaRashi }) {
-  const S = 500;
-  const P = 20;
-  const M = S / 2; // 250
+  // Corner points of outer square
+  const TL = [P, P];             // (14, 14)
+  const TR = [S - P, P];         // (436, 14)
+  const BL = [P, S - P];         // (14, 436)
+  const BR = [S - P, S - P];     // (436, 436)
 
-  // Outer square corners
-  const TL = [P, P];             // (20, 20)
-  const TR = [S - P, P];         // (480, 20)
-  const BL = [P, S - P];         // (20, 480)
-  const BR = [S - P, S - P];     // (480, 480)
+  // Midpoints of outer square edges
+  const TM = [M, P];             // (225, 14)
+  const MR = [S - P, M];         // (436, 225)
+  const BM = [M, S - P];         // (225, 436)
+  const ML = [P, M];             // (14, 225)
 
-  // Midpoint vertices of the inner diamond
-  const TM = [M, P];             // (250, 20)
-  const MR = [S - P, M];         // (480, 250)
-  const BM = [M, S - P];         // (250, 480)
-  const ML = [P, M];             // (20, 250)
+  // Vibrant Terracotta Orange stroke color matching user reference image
+  const strokeColor = '#ea580c';
 
-  // Center intersection
-  const IC = [M, M];             // (250, 250)
-
-  // Intersection points where diagonals cross the diamond edges
-  const ITL = [(P + M) / 2, (P + M) / 2];             // (135, 135)
-  const ITR = [(M + S - P) / 2, (P + M) / 2];         // (365, 135)
-  const IBL = [(P + M) / 2, (M + S - P) / 2];         // (135, 365)
-  const IBR = [(M + S - P) / 2, (M + S - P) / 2];     // (365, 365)
-
-  // House label centers (H1 is top diamond, H4 is left diamond, H7 is bottom diamond, H10 is right diamond)
-  const housePositions = [
-    /* H1  - Top Diamond */           { cx: 250, cy: 135 },
-    /* H2  - Top-Left Top Triangle */ { cx: 135, cy: 80 },
-    /* H3  - Top-Left Side Triangle */{ cx: 65,  cy: 150 },
-    /* H4  - Left Diamond */          { cx: 135, cy: 250 },
-    /* H5  - Bot-Left Side Triangle */{ cx: 65,  cy: 350 },
-    /* H6  - Bot-Left Bot Triangle */ { cx: 135, cy: 425 },
-    /* H7  - Bottom Diamond */        { cx: 250, cy: 355 },
-    /* H8  - Bot-Right Bot Triangle */{ cx: 365, cy: 425 },
-    /* H9  - Bot-Right Side Triangle*/{ cx: 435, cy: 350 },
-    /* H10 - Right Diamond */         { cx: 365, cy: 250 },
-    /* H11 - Top-Right Side Triangle*/{ cx: 435, cy: 150 },
-    /* H12 - Top-Right Top Triangle */{ cx: 365, cy: 80 },
+  // 12 House Rashi number position coordinates (calibrated for high legibility)
+  const rashiPositions = [
+    /* House 1  (Top Diamond) */           { x: 225, y: 195 },
+    /* House 2  (Top-Left Top Triangle) */ { x: 208, y: 45 },
+    /* House 3  (Top-Left Side Triangle) */{ x: 102, y: 150 },
+    /* House 4  (Left Diamond) */          { x: 195, y: 225 },
+    /* House 5  (Bot-Left Side Triangle) */{ x: 102, y: 300 },
+    /* House 6  (Bot-Left Bot Triangle) */ { x: 208, y: 405 },
+    /* House 7  (Bottom Diamond) */        { x: 225, y: 255 },
+    /* House 8  (Bot-Right Bot Triangle) */{ x: 242, y: 405 },
+    /* House 9  (Bot-Right Side Triangle)*/{ x: 348, y: 300 },
+    /* House 10 (Right Diamond) */         { x: 255, y: 225 },
+    /* House 11 (Top-Right Side Triangle)*/{ x: 348, y: 150 },
+    /* House 12 (Top-Right Top Triangle) */{ x: 242, y: 45 },
   ];
 
-  const strokeColor = 'var(--olive, #3d4a26)';
-  const strokeW = 2;
+  // Center coordinate for placing planets in each house (0 to 11)
+  const planetCenters = [
+    /* House 1  (Top Diamond) */           { cx: 225, cy: 115 },
+    /* House 2  (Top-Left Top Triangle) */ { cx: 128, cy: 62 },
+    /* House 3  (Top-Left Side Triangle) */{ cx: 58,  cy: 140 },
+    /* House 4  (Left Diamond) */          { cx: 115, cy: 225 },
+    /* House 5  (Bot-Left Side Triangle) */{ cx: 58,  cy: 310 },
+    /* House 6  (Bot-Left Bot Triangle) */ { cx: 128, cy: 388 },
+    /* House 7  (Bottom Diamond) */        { cx: 225, cy: 335 },
+    /* House 8  (Bot-Right Bot Triangle) */{ cx: 322, cy: 388 },
+    /* House 9  (Bot-Right Side Triangle)*/{ cx: 392, cy: 310 },
+    /* House 10 (Right Diamond) */         { cx: 335, cy: 225 },
+    /* House 11 (Top-Right Side Triangle)*/{ cx: 392, cy: 140 },
+    /* House 12 (Top-Right Top Triangle) */{ cx: 322, cy: 62 },
+  ];
 
-  // Function to draw an arrow crossing a boundary with a perpendicular tick mark
-  const renderFlowArrow = (cx, cy, angleDeg) => {
-    const rad = (angleDeg * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-
-    const length = 9;      // half length of shaft
-    const tickLen = 6;     // half length of tick mark
-    const headLen = 5.5;   // arrowhead length
-    const headSpread = 0.55; // angle of arrowhead wings
-
-    // Shaft endpoints
-    const x1 = cx - cos * length;
-    const y1 = cy - sin * length;
-    const x2 = cx + cos * length;
-    const y2 = cy + sin * length;
-
-    // Perpendicular tick mark at center of shaft
-    const px = -sin * tickLen;
-    const py = cos * tickLen;
-
-    // Arrowhead at the tip (x2, y2)
-    const ah1x = x2 - headLen * Math.cos(rad - headSpread);
-    const ah1y = y2 - headLen * Math.sin(rad - headSpread);
-    const ah2x = x2 - headLen * Math.cos(rad + headSpread);
-    const ah2y = y2 - headLen * Math.sin(rad + headSpread);
-
-    return (
-      <g stroke={strokeColor} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.85">
-        {/* Shaft */}
-        <line x1={x1} y1={y1} x2={x2} y2={y2} />
-        {/* Perpendicular tick */}
-        <line x1={cx - px} y1={cy - py} x2={cx + px} y2={cy + py} />
-        {/* Arrowhead */}
-        <line x1={x2} y1={y2} x2={ah1x} y2={ah1y} />
-        <line x1={x2} y1={y2} x2={ah2x} y2={ah2y} />
-      </g>
-    );
+  // High-contrast, vivid colors for each planet matching the reference image
+  const PLANET_COLORS = {
+    Su: '#dc2626', // Sun: Bright Red
+    Mo: '#4338ca', // Moon: Deep Indigo / Violet
+    Ma: '#15803d', // Mars: Dark Emerald Green
+    Me: '#0284c7', // Mercury: Vibrant Ocean Blue
+    Ju: '#7e22ce', // Jupiter: Royal Purple
+    Ve: '#047857', // Venus: Teal Green
+    Sa: '#b91c1c', // Saturn: Crimson Red
+    Ra: '#881337', // Rahu: Deep Maroon
+    Ke: '#b45309', // Ketu: Warm Amber/Brown
+    Ur: '#c2410c', // Uranus: Terracotta
+    Ne: '#1e3a8a', // Neptune: Navy Blue
+    Pl: '#0f172a', // Pluto: Charcoal Black
   };
-
-  // 12 counter-clockwise transition arrows on boundaries between houses
-  const arrows = [
-    // 1. Between H1 & H2 (Line TM -> ITL): points up-left (-135°)
-    { cx: (TM[0] + ITL[0]) / 2, cy: (TM[1] + ITL[1]) / 2, angle: -135 },
-    // 2. Between H2 & H3 (Diagonal TL -> ITL): points down-left (135°)
-    { cx: (TL[0] + ITL[0]) / 2, cy: (TL[1] + ITL[1]) / 2, angle: 135 },
-    // 3. Between H3 & H4 (Line ITL -> ML): points down-right (45°)
-    { cx: (ITL[0] + ML[0]) / 2, cy: (ITL[1] + ML[1]) / 2, angle: 45 },
-    // 4. Between H4 & H5 (Line ML -> IBL): points down-left (135°)
-    { cx: (ML[0] + IBL[0]) / 2, cy: (ML[1] + IBL[1]) / 2, angle: 135 },
-    // 5. Between H5 & H6 (Diagonal BL -> IBL): points down-right (45°)
-    { cx: (BL[0] + IBL[0]) / 2, cy: (BL[1] + IBL[1]) / 2, angle: 45 },
-    // 6. Between H6 & H7 (Line IBL -> BM): points up-right (-45°)
-    { cx: (IBL[0] + BM[0]) / 2, cy: (IBL[1] + BM[1]) / 2, angle: -45 },
-    // 7. Between H7 & H8 (Line BM -> IBR): points down-right (45°)
-    { cx: (BM[0] + IBR[0]) / 2, cy: (BM[1] + IBR[1]) / 2, angle: 45 },
-    // 8. Between H8 & H9 (Diagonal BR -> IBR): points up-right (-45°)
-    { cx: (BR[0] + IBR[0]) / 2, cy: (BR[1] + IBR[1]) / 2, angle: -45 },
-    // 9. Between H9 & H10 (Line IBR -> MR): points up-left (-135°)
-    { cx: (IBR[0] + MR[0]) / 2, cy: (IBR[1] + MR[1]) / 2, angle: -135 },
-    // 10. Between H10 & H11 (Line MR -> ITR): points up-right (-45°)
-    { cx: (MR[0] + ITR[0]) / 2, cy: (MR[1] + ITR[1]) / 2, angle: -45 },
-    // 11. Between H11 & H12 (Diagonal TR -> ITR): points up-left (-135°)
-    { cx: (TR[0] + ITR[0]) / 2, cy: (TR[1] + ITR[1]) / 2, angle: -135 },
-    // 12. Between H12 & H1 (Line ITR -> TM): points down-left (135°)
-    { cx: (ITR[0] + TM[0]) / 2, cy: (ITR[1] + TM[1]) / 2, angle: 135 },
-  ];
 
   return (
     <svg
       viewBox={`0 0 ${S} ${S}`}
-      className="ni-kundli-svg"
+      className="as-kundli-svg"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* ── Outer Border ── */}
+      {/* ── Background fill for outer frame ── */}
       <rect
         x={P}
         y={P}
@@ -349,57 +295,85 @@ function NorthIndianChart({ houses, lagnaRashi }) {
         height={S - 2 * P}
         fill="#ffffff"
         stroke={strokeColor}
-        strokeWidth="2.8"
+        strokeWidth="3.2"
+      />
+
+      {/* ── Soft warm background fill for inner diamond ── */}
+      <polygon
+        points={`${TM[0]},${TM[1]} ${MR[0]},${MR[1]} ${BM[0]},${BM[1]} ${ML[0]},${ML[1]}`}
+        fill="#fffdf9"
+        stroke={strokeColor}
+        strokeWidth="2.2"
       />
 
       {/* ── Corner Diagonals ── */}
-      <line x1={TL[0]} y1={TL[1]} x2={BR[0]} y2={BR[1]} stroke={strokeColor} strokeWidth={strokeW} />
-      <line x1={TR[0]} y1={TR[1]} x2={BL[0]} y2={BL[1]} stroke={strokeColor} strokeWidth={strokeW} />
+      <line x1={TL[0]} y1={TL[1]} x2={BR[0]} y2={BR[1]} stroke={strokeColor} strokeWidth="2.2" />
+      <line x1={TR[0]} y1={TR[1]} x2={BL[0]} y2={BL[1]} stroke={strokeColor} strokeWidth="2.2" />
 
-      {/* ── Inner Diamond ── */}
-      <polygon
-        points={`${TM[0]},${TM[1]} ${MR[0]},${MR[1]} ${BM[0]},${BM[1]} ${ML[0]},${ML[1]}`}
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth={strokeW}
-      />
-
-      {/* ── 12 Flow Arrows ── */}
-      {arrows.map((a, idx) => (
-        <g key={`flow-arrow-${idx}`}>
-          {renderFlowArrow(a.cx, a.cy, a.angle)}
-        </g>
-      ))}
-
-      {/* ── House 1 (Top Diamond): Rising Lagna Ascendant H1 ── */}
-      <g textAnchor="middle">
-        <text x="250" y="104" className="ni-center-label">Rising</text>
-        <text x="250" y="128" className="ni-center-label">Lagna</text>
-        <text x="250" y="152" className="ni-center-label-sub">Ascendant</text>
-        <text x="250" y="174" className="ni-house-num" style={{ fontSize: '18px' }}>H1</text>
-        {houses[0]?.length > 0 && (
-          <text x="250" y="196" className="ni-planet-text">{houses[0].join(' ')}</text>
-        )}
-      </g>
-
-      {/* ── Houses H2 to H12 ── */}
-      {housePositions.slice(1).map((h, i) => {
-        const houseIdx = i + 1; // 1 to 11 (corresponds to H2 to H12)
-        const planetsInHouse = houses[houseIdx] || [];
+      {/* ── 12 House Rashi Numbers ── */}
+      {rashiPositions.map((pos, houseIdx) => {
+        const rashiNum = ((lagnaRashi + houseIdx) % 12) + 1;
         return (
-          <g key={`house-lbl-${houseIdx}`} textAnchor="middle">
-            <text
-              x={h.cx}
-              y={planetsInHouse.length > 0 ? h.cy - 7 : h.cy + 6}
-              className="ni-house-num"
-            >
-              H{houseIdx + 1}
-            </text>
-            {planetsInHouse.length > 0 && (
-              <text x={h.cx} y={h.cy + 15} className="ni-planet-text">
-                {planetsInHouse.join(' ')}
-              </text>
-            )}
+          <text
+            key={`rashi-${houseIdx}`}
+            x={pos.x}
+            y={pos.y}
+            textAnchor="middle"
+            dominantBaseline="central"
+            style={{
+              fontSize: '16px',
+              fontWeight: '700',
+              fill: '#1e293b',
+              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            }}
+          >
+            {rashiNum}
+          </text>
+        );
+      })}
+
+      {/* ── Planets in Each House ── */}
+      {planetCenters.map((c, houseIdx) => {
+        const planets = houses[houseIdx] || [];
+        if (planets.length === 0) return null;
+
+        const total = planets.length;
+        const lineHeight = 19;
+        const startY = c.cy - ((total - 1) * lineHeight) / 2;
+
+        return (
+          <g key={`planets-h-${houseIdx}`}>
+            {planets.map((p, pIdx) => {
+              const py = startY + pIdx * lineHeight;
+              const planetColor = PLANET_COLORS[p.name] || '#0f172a';
+
+              return (
+                <text
+                  key={pIdx}
+                  x={c.cx}
+                  y={py}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
+                >
+                  <tspan fill={planetColor} fontWeight="700" fontSize="16px">
+                    {p.name}
+                  </tspan>
+
+                  {showDegrees && p.deg != null && (
+                    <tspan fontSize="11px" fill="#c2410c" fontWeight="700">
+                      {toSuperscript(p.deg)}
+                    </tspan>
+                  )}
+
+                  {showDegrees && p.isRetro && (
+                    <tspan fontSize="13px" fill="#dc2626" fontWeight="800">
+                      *
+                    </tspan>
+                  )}
+                </text>
+              );
+            })}
           </g>
         );
       })}
@@ -565,13 +539,24 @@ const INDIAN_CITIES = [
   'Leh, Ladakh', 'Kargil, Ladakh', 'Kavaratti, Lakshadweep', 'Puducherry, Puducherry', 'Karaikal, Puducherry'
 ];
 
-/* ── Tool 03 — North Indian Birth Chart Visualiser ── */
+/* ── Tool 03 — North Indian Birth Chart Visualiser (AstroSage-style) ── */
 function BirthChartVisualiser() {
-  const [form, setForm] = useState({ name: '', gender: 'Male', dob: '', time: '', place: '' });
+  const [form, setForm] = useState({ name: '', gender: 'Male', dob: '', hrs: '', min: '', sec: '', place: '' });
   const [result, setResult] = useState(null);
   const [placeSearch, setPlaceSearch] = useState('');
   const [showPlaceDropdown, setShowPlaceDropdown] = useState(false);
   const placeRef = useRef(null);
+
+  const [modalChart, setModalChart] = useState(null);
+
+  // Close modal on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setModalChart(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const update = (key, val) => setForm(prev => ({ ...prev, [key]: val }));
 
@@ -590,14 +575,25 @@ function BirthChartVisualiser() {
     city.toLowerCase().includes(placeSearch.toLowerCase())
   );
 
+  // Set current time
+  const setNow = () => {
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    update('dob', todayStr);
+    update('hrs', String(now.getHours()));
+    update('min', String(now.getMinutes()));
+    update('sec', String(now.getSeconds()));
+  };
+
   const generateChart = () => {
-    const { name, dob, time, place } = form;
-    if (!name.trim() || !dob || !time || !place.trim()) return;
+    const { name, dob, hrs, min, sec, place } = form;
+    if (!name.trim() || !dob || !place.trim()) return;
 
     const [y, m, d] = dob.split('-').map(Number);
     if (!y || !m || !d) return;
-    const [h, mi] = time.split(':').map(Number);
-    const s = 0;
+    const h = parseInt(hrs) || 0;
+    const mi = parseInt(min) || 0;
+    const s = parseInt(sec) || 0;
 
     const dayOfYear = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
     const sunLongTropical = ((dayOfYear - 80) / 365.25) * 360;
@@ -611,14 +607,6 @@ function BirthChartVisualiser() {
     const lst = (sunLong + (timeDecimal - 12) * 15 + 360) % 360;
     const lagnaLong = (lst + 360) % 360;
 
-    const lagnaRashi = Math.floor(lagnaLong / 30);
-    const moonRashi = Math.floor(moonLong / 30);
-    const sunRashi = Math.floor(sunLong / 30);
-
-    const moonNakIndex = Math.floor(moonLong / (360 / 27));
-    const moonNak = NAKSHATRAS[moonNakIndex];
-    const nakPada = Math.floor((moonLong % (360 / 27)) / (360 / 108)) + 1;
-
     const marsLong = ((sunLong + 45 + (jd * 0.524) % 360) % 360 + 360) % 360;
     const mercLong = ((sunLong + (Math.sin(jd * 0.01) * 28)) % 360 + 360) % 360;
     const jupLong = ((jd * 0.0831) % 360 + 360) % 360;
@@ -626,106 +614,221 @@ function BirthChartVisualiser() {
     const satLong = ((jd * 0.0335) % 360 + 360) % 360;
     const rahuLong = ((360 - (jd * 0.0529) % 360) % 360 + 360) % 360;
     const ketuLong = (rahuLong + 180) % 360;
+    const uranusLong = ((jd * 0.0117) % 360 + 360) % 360;
+    const neptuneLong = ((jd * 0.006) % 360 + 360) % 360;
+    const plutoLong = ((jd * 0.004) % 360 + 360) % 360;
 
-    const planetPositions = [
-      { name: 'Su', long: sunLong }, { name: 'Mo', long: moonLong },
-      { name: 'Ma', long: marsLong }, { name: 'Me', long: mercLong },
-      { name: 'Ju', long: jupLong }, { name: 'Ve', long: venLong },
-      { name: 'Sa', long: satLong }, { name: 'Ra', long: rahuLong },
-      { name: 'Ke', long: ketuLong },
+    const lagnaRashi = Math.floor(lagnaLong / 30);
+    const navamsaLagnaRashi = getNavamsaRashi(lagnaLong);
+    const moonRashi = Math.floor(moonLong / 30);
+    const sunRashi = Math.floor(sunLong / 30);
+
+    const moonNakIndex = Math.floor(moonLong / (360 / 27));
+    const moonNak = NAKSHATRAS[moonNakIndex];
+    const nakPada = Math.floor((moonLong % (360 / 27)) / (360 / 108)) + 1;
+
+    const planetList = [
+      { name: 'Su', long: sunLong, isRetro: false },
+      { name: 'Mo', long: moonLong, isRetro: false },
+      { name: 'Ma', long: marsLong, isRetro: false },
+      { name: 'Me', long: mercLong, isRetro: Math.sin(jd * 0.01) < -0.3 },
+      { name: 'Ju', long: jupLong, isRetro: false },
+      { name: 'Ve', long: venLong, isRetro: Math.sin(jd * 0.008) < -0.5 },
+      { name: 'Sa', long: satLong, isRetro: true },
+      { name: 'Ra', long: rahuLong, isRetro: true },
+      { name: 'Ke', long: ketuLong, isRetro: true },
+      { name: 'Ur', long: uranusLong, isRetro: true },
+      { name: 'Ne', long: neptuneLong, isRetro: true },
+      { name: 'Pl', long: plutoLong, isRetro: true },
     ];
 
-    const houses = Array(12).fill(null).map(() => []);
-    planetPositions.forEach(p => {
-      const houseIdx = ((Math.floor(p.long / 30) - lagnaRashi + 12) % 12);
-      houses[houseIdx].push(p.name);
+    const lagnaHouses = Array(12).fill(null).map(() => []);
+    const navamsaHouses = Array(12).fill(null).map(() => []);
+
+    planetList.forEach(p => {
+      const pRashi = Math.floor(p.long / 30);
+      const houseIdx = (pRashi - lagnaRashi + 12) % 12;
+      const deg = Math.floor(p.long % 30);
+
+      lagnaHouses[houseIdx].push({
+        name: p.name,
+        deg: deg,
+        isRetro: p.isRetro
+      });
+
+      const pNavRashi = getNavamsaRashi(p.long);
+      const navHouseIdx = (pNavRashi - navamsaLagnaRashi + 12) % 12;
+
+      navamsaHouses[navHouseIdx].push({
+        name: p.name,
+        deg: deg,
+        isRetro: p.isRetro
+      });
     });
 
     setResult({
       name, gender: form.gender, place,
       dob: `${d}/${m}/${y}`,
       tob: `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}`,
-      lagnaRashi, moonRashi, sunRashi,
+      lagnaRashi, navamsaLagnaRashi, moonRashi, sunRashi,
       moonNak, nakPada,
       nakLord: NAKSHATRA_LORDS[moonNakIndex],
-      houses,
+      lagnaHouses, navamsaHouses,
     });
   };
 
   return (
-    <div className="calc-card">
+    <div className="calc-card kundli-calc-card">
       <span className="calc-card-tag">Tool 03</span>
-      <div className="calc-inner">
+      <div className="calc-inner kundli-calc-inner">
         <div>
           <h3 className="calc-h"><i className="fas fa-dharmachakra"></i> North Indian Birth Chart</h3>
           <p className="calc-sub">Generate a North Indian style Vedic Birth Chart (Kundli). Enter your birth details to see your Lagna chart with planetary placements in the traditional diamond layout.</p>
 
-          <div className="kundli-form">
-            <div className="field-wrap">
-              <label htmlFor="ni-name">Full Name</label>
-              <input type="text" id="ni-name" value={form.name} onChange={(e) => update('name', e.target.value)} placeholder="Enter your full name" />
-            </div>
+          {/* ── AstroSage-style Kundli Form ── */}
+          <div className="as-kundli-section">
+            <h4 className="as-kundli-title">Get Your Kundli by Date of Birth</h4>
 
-            <div className="field-wrap">
-              <label htmlFor="ni-gender">Gender</label>
-              <select id="ni-gender" className="kundli-select" value={form.gender} onChange={(e) => update('gender', e.target.value)}>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-              </select>
-            </div>
-
-            <div className="field-wrap">
-              <label htmlFor="ni-dob">Date of Birth</label>
-              <input type="date" id="ni-dob" value={form.dob} onChange={(e) => update('dob', e.target.value)} />
-            </div>
-
-            <div className="field-wrap">
-              <label htmlFor="ni-time">Time of Birth</label>
-              <input type="time" id="ni-time" value={form.time} onChange={(e) => update('time', e.target.value)} />
-            </div>
-
-            <div className="field-wrap" ref={placeRef}>
-              <label htmlFor="ni-place">Place of Birth</label>
-              <div className="place-select-wrap">
-                <input
-                  type="text"
-                  id="ni-place"
-                  value={placeSearch}
-                  onChange={(e) => {
-                    setPlaceSearch(e.target.value);
-                    update('place', e.target.value);
-                    setShowPlaceDropdown(true);
-                  }}
-                  onFocus={() => setShowPlaceDropdown(true)}
-                  placeholder="Search city… e.g. Vapi, Gujarat"
-                  autoComplete="off"
-                />
-                {showPlaceDropdown && (
-                  <ul className="place-dropdown">
-                    {filteredCities.length > 0 ? filteredCities.map((city, idx) => (
-                      <li
-                        key={idx}
-                        className={`place-option${form.place === city ? ' selected' : ''}`}
-                        onClick={() => {
-                          update('place', city);
-                          setPlaceSearch(city);
-                          setShowPlaceDropdown(false);
-                        }}
-                      >
-                        {city}
-                      </li>
-                    )) : (
-                      <li className="place-option place-no-match">No matching city found</li>
-                    )}
-                  </ul>
-                )}
+            <fieldset className="as-kundli-fieldset">
+              {/* Row 1: Name + Gender */}
+              <div className="as-row-name-gender">
+                <div className="as-field as-field-name">
+                  <label htmlFor="as-name">Name</label>
+                  <input
+                    type="text"
+                    id="as-name"
+                    value={form.name}
+                    onChange={(e) => update('name', e.target.value)}
+                    placeholder="Name"
+                  />
+                </div>
+                <div className="as-field as-field-gender">
+                  <label>Gender</label>
+                  <div className="as-gender-toggle">
+                    <button
+                      type="button"
+                      className={`as-gender-btn${form.gender === 'Male' ? ' active' : ''}`}
+                      onClick={() => update('gender', 'Male')}
+                    >
+                      Male
+                    </button>
+                    <button
+                      type="button"
+                      className={`as-gender-btn${form.gender === 'Female' ? ' active' : ''}`}
+                      onClick={() => update('gender', 'Female')}
+                    >
+                      Female
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <button className="btn-primary btn-full" onClick={generateChart}>
-            Generate Birth Chart <i className="fas fa-arrow-right"></i>
-          </button>
+              {/* Row 2: Date of Birth — Calendar picker */}
+              <div className="as-field as-field-full">
+                <label htmlFor="as-dob">Date of Birth</label>
+                <input
+                  type="date"
+                  id="as-dob"
+                  value={form.dob}
+                  onChange={(e) => update('dob', e.target.value)}
+                />
+              </div>
+
+              {/* Row 3: Time of Birth — Hrs / Min / Sec */}
+              <div className="as-row-3">
+                <div className="as-field">
+                  <label htmlFor="as-hrs">Hrs</label>
+                  <input
+                    type="number"
+                    id="as-hrs"
+                    min="0"
+                    max="23"
+                    value={form.hrs}
+                    onChange={(e) => update('hrs', e.target.value)}
+                    placeholder="Hours"
+                  />
+                </div>
+                <div className="as-field">
+                  <label htmlFor="as-min">Min</label>
+                  <input
+                    type="number"
+                    id="as-min"
+                    min="0"
+                    max="59"
+                    value={form.min}
+                    onChange={(e) => update('min', e.target.value)}
+                    placeholder="Minute"
+                  />
+                </div>
+                <div className="as-field">
+                  <label htmlFor="as-sec">Sec</label>
+                  <input
+                    type="number"
+                    id="as-sec"
+                    min="0"
+                    max="59"
+                    value={form.sec}
+                    onChange={(e) => update('sec', e.target.value)}
+                    placeholder="Second"
+                  />
+                </div>
+              </div>
+
+              {/* Row 4: Place of Birth */}
+              <div className="as-field as-field-full" ref={placeRef}>
+                <label htmlFor="as-place">Place of Birth</label>
+                <div className="place-select-wrap">
+                  <input
+                    type="text"
+                    id="as-place"
+                    value={placeSearch}
+                    onChange={(e) => {
+                      setPlaceSearch(e.target.value);
+                      update('place', e.target.value);
+                      setShowPlaceDropdown(true);
+                    }}
+                    onFocus={() => setShowPlaceDropdown(true)}
+                    placeholder="Place of Birth"
+                    autoComplete="off"
+                  />
+                  {showPlaceDropdown && (
+                    <ul className="place-dropdown">
+                      {filteredCities.length > 0 ? filteredCities.map((city, idx) => (
+                        <li
+                          key={idx}
+                          className={`place-option${form.place === city ? ' selected' : ''}`}
+                          onClick={() => {
+                            update('place', city);
+                            setPlaceSearch(city);
+                            setShowPlaceDropdown(false);
+                          }}
+                        >
+                          {city}
+                        </li>
+                      )) : (
+                        <li className="place-option place-no-match">No matching city found</li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+              </div>
+
+              {/* Row 5: Action controls */}
+              <div className="as-action-row">
+                <span className="as-action-hint">
+                  <i className="fas fa-clock"></i> 24-hr format
+                </span>
+                <button type="button" className="as-action-btn" onClick={setNow}>
+                  <i className="fas fa-crosshairs"></i> NOW
+                </button>
+              </div>
+            </fieldset>
+
+            {/* Submit Button */}
+            <button className="as-show-kundli-btn" onClick={generateChart}>
+              SHOW KUNDLI
+            </button>
+          </div>
 
           <p className="calc-note">This is an approximate educational chart. For accurate chart reading, <a href="#contact">consult directly →</a></p>
 
@@ -758,11 +861,71 @@ function BirthChartVisualiser() {
                   </div>
                 </div>
 
-                <div className="ni-kundli-wrap">
-                  <NorthIndianChart houses={result.houses} lagnaRashi={result.lagnaRashi} />
+                {/* ── Kundli & Planetary Position Card (Clickable Full Screen) ── */}
+                <div className="as-kundli-display-card">
+                  <div className="as-kundli-card-header">
+                    <div className="as-header-title-wrap">
+                      <h3>Kundli &amp; Planetary Position</h3>
+                      <span className="as-fullscreen-global-hint">
+                        <i className="fas fa-search-plus"></i> Click any chart to view in full screen
+                      </span>
+                    </div>
+                  </div>
+                  <div className="as-kundli-charts-flex">
+                    <div className="as-chart-box">
+                      <div className="as-chart-box-header">
+                        <h5 className="as-chart-box-title">Lagna Chart</h5>
+                        <span className="as-chart-click-hint"><i className="fas fa-expand-alt"></i> Full Screen</span>
+                      </div>
+                      <div
+                        className="as-chart-svg-wrap"
+                        onClick={() => setModalChart({
+                          title: 'Lagna Chart',
+                          houses: result.lagnaHouses,
+                          lagnaRashi: result.lagnaRashi,
+                          showDegrees: true
+                        })}
+                        title="Click to view Lagna Chart in full screen"
+                      >
+                        <span className="as-svg-top-hint">
+                          <i className="fas fa-expand-arrows-alt"></i> Click chart to view in full screen
+                        </span>
+                        <NorthIndianChart
+                          houses={result.lagnaHouses}
+                          lagnaRashi={result.lagnaRashi}
+                          showDegrees={true}
+                        />
+                      </div>
+                    </div>
+                    <div className="as-chart-box">
+                      <div className="as-chart-box-header">
+                        <h5 className="as-chart-box-title">Navamsa Chart</h5>
+                        <span className="as-chart-click-hint"><i className="fas fa-expand-alt"></i> Full Screen</span>
+                      </div>
+                      <div
+                        className="as-chart-svg-wrap"
+                        onClick={() => setModalChart({
+                          title: 'Navamsa Chart',
+                          houses: result.navamsaHouses,
+                          lagnaRashi: result.navamsaLagnaRashi,
+                          showDegrees: false
+                        })}
+                        title="Click to view Navamsa Chart in full screen"
+                      >
+                        <span className="as-svg-top-hint">
+                          <i className="fas fa-expand-arrows-alt"></i> Click chart to view in full screen
+                        </span>
+                        <NorthIndianChart
+                          houses={result.navamsaHouses}
+                          lagnaRashi={result.navamsaLagnaRashi}
+                          showDegrees={false}
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="kundli-details-grid">
+                <div className="kundli-details-grid" style={{ marginTop: '16px' }}>
                   <div className="kundli-detail-chip">
                     <span className="res-label">Lagna (Ascendant)</span>
                     <span className="kundli-rashi">{RASHIS[result.lagnaRashi]}</span>
@@ -793,6 +956,39 @@ function BirthChartVisualiser() {
           </div>
         </div>
       </div>
+
+      {/* ── FULL SCREEN KUNDLI MODAL ── */}
+      {modalChart && (
+        <div className="as-modal-backdrop" onClick={() => setModalChart(null)}>
+          <div className="as-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="as-modal-header">
+              <div className="as-modal-header-text">
+                <span className="as-modal-badge">Vedic Astrology Chart Visualiser</span>
+                <h4>{modalChart.title}</h4>
+              </div>
+              <button
+                type="button"
+                className="as-modal-close-btn"
+                onClick={() => setModalChart(null)}
+                title="Close Full Screen View"
+              >
+                <i className="fas fa-times"></i>
+              </button>
+            </div>
+            <div className="as-modal-body">
+              <NorthIndianChart
+                houses={modalChart.houses}
+                lagnaRashi={modalChart.lagnaRashi}
+                showDegrees={modalChart.showDegrees}
+                isModalView={true}
+              />
+            </div>
+            <div className="as-modal-footer">
+              <span><i className="fas fa-info-circle"></i> Click outside or press ESC to close full screen view</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
