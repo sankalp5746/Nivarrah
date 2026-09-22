@@ -22,22 +22,21 @@ export default function About() {
 
     return () => observer.disconnect();
   }, []);
-
   return (
     <section id="about" ref={sectionRef}>
       <div className="section-container">
         <div className="about-grid">
 
-            <div className="about-portrait" data-reveal="fade-right">
-              <div className="portrait-frame">
-                <div className="portrait-img" aria-label="Portrait of Sunnyy K Parekh">
-                  <Image 
-                    src="/images/about.jpg" 
-                    alt="Portrait of Sunnyy K Parekh" 
-                    fill 
-                    style={{ objectFit: 'cover' }} 
-                  />
-                </div>
+          <div className="about-portrait" data-reveal="fade-right">
+            <div className="portrait-frame">
+              <div className="portrait-img" aria-label="Portrait of Sunnyy K Parekh">
+                <Image
+                  src="/images/about.jpg"
+                  alt="Portrait of Sunnyy K Parekh"
+                  fill
+                  style={{ objectFit: 'cover' }}
+                />
+              </div>
               <div className="portrait-label">Sunnyy K Parekh · Nivarrah</div>
             </div>
 
