@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
 import { generateKundli } from '@/lib/kundli/engine';
-import { searchCities } from '@/lib/kundli/cities';
+import { searchCities, findExactCity } from '@/lib/kundli/cities';
 import { AYANAMSA_OPTIONS, CHART_STYLES } from '@/lib/kundli/constants';
 import KundliReport from './KundliReport';
 
@@ -30,6 +30,8 @@ export default function KundliSection() {
   const [placeSearch, setPlaceSearch] = useState('');
   const [showPlaceDropdown, setShowPlaceDropdown] = useState(false);
   const [filteredCities, setFilteredCities] = useState([]);
+  const [isSearchingLive, setIsSearchingLive] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -49,14 +51,51 @@ export default function KundliSection() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Update place search results
+  // Update place search results with instant local match and debounced live geocoding
   useEffect(() => {
-    if (placeSearch.trim().length >= 2) {
-      const results = searchCities(placeSearch, 8);
-      setFilteredCities(results);
-    } else {
+    const q = placeSearch.trim();
+    if (q.length < 2) {
       setFilteredCities([]);
+      setIsSearchingLive(false);
+      return;
     }
+
+    // 1. Instant local results from curated Indian database (1,380+ places)
+    const localResults = searchCities(q, 10);
+    setFilteredCities(localResults);
+
+    // 2. Debounced query to /api/locations (backed by live geocoding) for any village or small town
+    let active = true;
+    setIsSearchingLive(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/locations?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error('Location search failed');
+        const data = await res.json();
+        if (active && data.locations && data.locations.length > 0) {
+          // Merge local and live results
+          const seen = new Set();
+          const merged = [];
+          for (const item of [...data.locations, ...localResults]) {
+            const norm = item.name.toLowerCase();
+            if (!seen.has(norm)) {
+              seen.add(norm);
+              merged.push(item);
+            }
+          }
+          setFilteredCities(merged.slice(0, 15));
+        }
+      } catch (err) {
+        // Fallback to localResults
+      } finally {
+        if (active) setIsSearchingLive(false);
+      }
+    }, 280);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [placeSearch]);
 
   const update = (key, val) => {
@@ -79,6 +118,7 @@ export default function KundliSection() {
       timezone: city.tz
     }));
     setPlaceSearch(city.name);
+    setSelectedLocation(city);
     setShowPlaceDropdown(false);
   };
 
@@ -113,7 +153,27 @@ export default function KundliSection() {
 
     if (!form.place.trim()) {
       errs.place = 'Please select or enter place of birth';
+    } else {
+      // Auto-resolve typed town if user pressed submit without clicking dropdown
+      if (!selectedLocation || selectedLocation.name !== form.place.trim()) {
+        const exact = findExactCity(form.place.trim());
+        if (exact) {
+          update('latitude', exact.lat);
+          update('longitude', exact.lon);
+          update('timezone', exact.tz);
+          setSelectedLocation(exact);
+        } else if (filteredCities.length > 0 && Math.abs(Number(form.latitude) - 28.6139) < 0.0001 && Math.abs(Number(form.longitude) - 77.2090) < 0.0001) {
+          const top = filteredCities[0];
+          update('latitude', top.lat);
+          update('longitude', top.lon);
+          update('timezone', top.tz);
+          update('place', top.name);
+          setPlaceSearch(top.name);
+          setSelectedLocation(top);
+        }
+      }
     }
+
     if (isNaN(Number(form.latitude)) || form.latitude < -90 || form.latitude > 90) {
       errs.latitude = 'Latitude must be between -90 and +90';
     }
@@ -289,23 +349,36 @@ export default function KundliSection() {
           </div>
 
           <div className="field-wrap" ref={placeRef} style={{ position: 'relative' }}>
-            <label htmlFor="as-place">Place of Birth (City / Town) <span className="req">*</span></label>
+            <label htmlFor="as-place">
+              Place of Birth (City / Town / Village) <span className="req">*</span>
+            </label>
             <div className="place-select-wrap">
-              <input
-                type="text"
-                id="as-place"
-                value={placeSearch}
-                onChange={(e) => {
-                  setPlaceSearch(e.target.value);
-                  update('place', e.target.value);
-                  setShowPlaceDropdown(true);
-                }}
-                onFocus={() => setShowPlaceDropdown(true)}
-                placeholder="Enter birth city (e.g. New Delhi, Mumbai, London)"
-                autoComplete="off"
-                className={errors.place ? 'input-error' : ''}
-              />
-              {showPlaceDropdown && filteredCities.length > 0 && (
+              <div className="place-input-inner-wrap">
+                <input
+                  type="text"
+                  id="as-place"
+                  value={placeSearch}
+                  onChange={(e) => {
+                    setPlaceSearch(e.target.value);
+                    update('place', e.target.value);
+                    if (selectedLocation && selectedLocation.name !== e.target.value) {
+                      setSelectedLocation(null);
+                    }
+                    setShowPlaceDropdown(true);
+                  }}
+                  onFocus={() => setShowPlaceDropdown(true)}
+                  placeholder="Type city, town, taluka or village (e.g. Amalner, Kalyan, Sivakasi, Baramati)"
+                  autoComplete="off"
+                  className={errors.place ? 'input-error' : ''}
+                />
+                {isSearchingLive && (
+                  <span className="place-input-spinner" title="Searching all Indian locations...">
+                    <i className="fas fa-spinner fa-spin"></i>
+                  </span>
+                )}
+              </div>
+
+              {showPlaceDropdown && placeSearch.trim().length >= 2 && (
                 <ul className="place-dropdown">
                   {filteredCities.map((city, idx) => (
                     <li
@@ -313,13 +386,37 @@ export default function KundliSection() {
                       className={`place-option ${form.place === city.name ? 'selected' : ''}`}
                       onClick={() => handleCitySelect(city)}
                     >
-                      <i className="fas fa-map-marker-alt"></i> <strong>{city.name}</strong>
-                      <span className="city-coords">({city.lat.toFixed(2)}°N, {city.lon.toFixed(2)}°E, TZ: +{city.tz})</span>
+                      <i className="fas fa-map-marker-alt place-marker-icon"></i>
+                      <div className="place-option-info">
+                        <strong className="place-option-title">{city.name}</strong>
+                        <span className="city-coords">
+                          {city.lat.toFixed(2)}°N, {city.lon.toFixed(2)}°E &bull; TZ: +{city.tz}
+                          {city.source === 'live' ? ' &bull; Live Geocoded' : ''}
+                        </span>
+                      </div>
                     </li>
                   ))}
+                  {isSearchingLive && (
+                    <li className="place-dropdown-status">
+                      <i className="fas fa-search fa-spin"></i> Searching across all Indian districts, towns & villages...
+                    </li>
+                  )}
+                  {!isSearchingLive && filteredCities.length === 0 && (
+                    <li className="place-dropdown-empty">
+                      <i className="fas fa-info-circle"></i> No exact location found. Try typing your district name, or enter coordinates in Advanced Settings below.
+                    </li>
+                  )}
                 </ul>
               )}
             </div>
+            {selectedLocation && (
+              <div className="place-confirmed-pill">
+                <i className="fas fa-check-circle"></i>
+                <span>
+                  <strong>Selected:</strong> {selectedLocation.name} &bull; Coordinates: {selectedLocation.lat}&deg;N, {selectedLocation.lon}&deg;E &bull; Timezone: IST +{selectedLocation.tz}
+                </span>
+              </div>
+            )}
             {errors.place && <span className="field-err">{errors.place}</span>}
           </div>
 

@@ -2153,14 +2153,27 @@ footer {
   max-width: 100%;
   overflow-x: hidden;
 }
+.place-input-inner-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.place-input-spinner {
+  position: absolute;
+  right: 12px;
+  color: var(--gold);
+  font-size: 0.88rem;
+  pointer-events: none;
+}
 .place-option {
   padding: 10px 14px;
   font-size: 0.85rem;
   color: var(--olive);
   cursor: pointer;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   transition: background 0.2s, color 0.2s;
   border-bottom: 1px solid rgba(99,108,60,0.06);
 }
@@ -2172,10 +2185,68 @@ footer {
   background: rgba(232,198,68,0.15);
   color: var(--olive);
 }
+.place-marker-icon {
+  color: var(--gold);
+  margin-top: 3px;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.place-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.place-option-title {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
 .city-coords {
   font-size: 0.72rem;
   color: var(--ink-soft);
-  margin-left: auto;
+  margin-top: 1px;
+}
+.place-dropdown-status {
+  padding: 9px 14px;
+  font-size: 0.76rem;
+  color: var(--olive);
+  background: rgba(232,198,68,0.08);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px dashed rgba(99,108,60,0.15);
+}
+.place-dropdown-empty {
+  padding: 12px 14px;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+}
+.place-confirmed-pill {
+  margin-top: 6px;
+  padding: 6px 12px;
+  background: rgba(99,108,60,0.08);
+  border: 1px solid rgba(99,108,60,0.22);
+  border-radius: var(--r);
+  font-size: 0.76rem;
+  color: var(--olive);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+  animation: fadeInPill 0.25s ease-out;
+}
+.place-confirmed-pill i {
+  color: #16a34a;
+  font-size: 0.85rem;
+}
+@keyframes fadeInPill {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ── Validation & Error Banners ── */
