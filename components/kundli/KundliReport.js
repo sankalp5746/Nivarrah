@@ -28,10 +28,6 @@ export default function KundliReport({
   const d1Chart = divisionalCharts?.D1 || { houses: d1Houses, planets, lagnaSignNumber: ascendant.signNumber };
   const d9Chart = divisionalCharts?.D9 || { houses: [], planets: [], lagnaSignNumber: 1 };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
     <div className="as-kundli-report-wrapper" id="kundli-report-section">
       {/* ── Report Header & Summary ── */}
@@ -45,16 +41,7 @@ export default function KundliReport({
             </p>
           </div>
 
-          <div className="as-report-header-actions">
-            {onEditDetails && (
-              <button type="button" className="as-outline-btn" onClick={onEditDetails}>
-                <i className="fas fa-edit"></i> Edit Details
-              </button>
-            )}
-            <button type="button" className="as-outline-btn" onClick={handlePrint}>
-              <i className="fas fa-print"></i> Print Report
-            </button>
-          </div>
+
         </div>
 
         {/* ── Sacred Summary Cards Grid ── */}

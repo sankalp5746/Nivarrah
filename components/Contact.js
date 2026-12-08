@@ -82,7 +82,7 @@ export default function Contact() {
               <div className="info-icon"><i className="fas fa-envelope"></i></div>
               <div>
                 <span>Email</span>
-                <p>hello@nivarrah.com</p>
+                <p>Info.nivarrah@gmail.com</p>
               </div>
             </div>
 
@@ -121,7 +121,7 @@ export default function Contact() {
                 </div>
                 <h3 style={{ fontSize: '2rem', fontFamily: 'var(--ff-disp)', color: 'var(--olive)', marginBottom: '16px' }}>Message Sent</h3>
                 <p style={{ color: 'var(--ink-soft)', opacity: 0.8, lineHeight: 1.6, marginBottom: '32px' }}>
-                  Thank you for reaching out. Your enquiry has been delivered to hello@nivarrah.com and Sunnyy K Parekh will review it personally. Expect a reply within 24 hours.
+                  Thank you for reaching out. Your enquiry has been delivered to Info.nivarrah@gmail.com and Sunnyy K Parekh will review it personally. Expect a reply within 24 hours.
                 </p>
                 <button 
                   onClick={() => setStatus('idle')}
@@ -195,7 +195,7 @@ export default function Contact() {
                 </button>
 
                 <p className="form-note">
-                  Every enquiry is read personally by Sunnyy K Parekh and delivered to hello@nivarrah.com. <br />
+                  Every enquiry is read personally by Sunnyy K Parekh and delivered to Info.nivarrah@gmail.com. <br />
                   Expect a thoughtful reply within 24 hours.
                 </p>
               </form>
