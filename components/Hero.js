@@ -5,7 +5,7 @@ export default function Hero() {
         <source media="(max-width: 900px)" srcSet="/images/hero.png" />
         <img
           className="hero-bg-img"
-          src="https://images.weserv.nl/?url=www.nivarrah.com/css/images/main-1.png"
+          src="/images/hero.png"
           alt="Nivarrah — Vedic Wisdom"
         />
       </picture>
