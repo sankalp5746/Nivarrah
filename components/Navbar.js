@@ -23,7 +23,7 @@ export default function Navbar() {
     <header id="navbar" className={`${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`.trim()} role="banner">
       <div className="nav-container">
         <a href="#hero" className="nav-brand" aria-label="Nivarrah — Home">
-          <img src="https://images.weserv.nl/?url=www.nivarrah.com/css/images/Nivarrah%20(2).png" alt="Nivarrah" />
+          <img src="/images/IMG-20261216-WA0009.png" alt="Nivarrah" className="nav-logo" />
         </a>
         <nav aria-label="Primary navigation">
           <ul className={`nav-links${menuOpen ? ' open' : ''}`} id="nav-links">

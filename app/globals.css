@@ -239,6 +239,26 @@ button { font-family: var(--ff-body); }
 .nav-brand img {
   height: 50px;
 }
+
+/* ── DESKTOP LOGO STYLES ─────────────────────────────────────── */
+.nav-brand .nav-logo {
+  width: auto;
+  height: 48px;
+  display: block;
+}
+
+@media (min-width: 901px) {
+  .nav-brand .nav-logo {
+    height: 56px;
+  }
+
+  .footer-logo-img {
+    width: auto;
+    height: 40px;
+    display: block;
+    margin-bottom: 12px;
+  }
+}
 .nav-links {
   list-style: none;
   display: flex;

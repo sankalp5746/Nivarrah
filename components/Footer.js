@@ -5,7 +5,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-brand-col">
             <div className="footer-logo">
-              <i className="fas fa-om"></i> Nivarrah
+              <img src="/images/logo-footer.png" alt="Nivarrah" className="footer-logo-img" />
             </div>
             <p>Path to divine healing. Ancient Vedic sciences for modern clarity — guided by Sunnyy K Parekh.</p>
             <div className="footer-socials">
