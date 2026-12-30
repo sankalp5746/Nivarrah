@@ -45,7 +45,7 @@ export default function Contact() {
       const data = await res.json();
       setServerMessage(data.message || '');
 
-      if (res.ok && data.ok) {
+      if (res.ok && data.ok && data.sent) {
         setStatus('success');
         form.reset();
       } else {

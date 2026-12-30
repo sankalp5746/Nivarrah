@@ -15,7 +15,7 @@ export default function Footer() {
               <a href="https://youtube.com/@nivarrah" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
                 <i className="fab fa-youtube"></i>
               </a>
-              <a href="mailto:hello@nivarrah.com" aria-label="Email">
+              <a href="mailto:Info.nivarrah@gmail.com" aria-label="Email">
                 <i className="fas fa-envelope"></i>
               </a>
               <a href="#contact" aria-label="WhatsApp">
