@@ -39,22 +39,6 @@ export default function NorthIndianChart({
 
   const strokeColor = '#ea580c'; // Terracotta sacred orange
 
-  // 12 House Rashi number position coordinates
-  const rashiPositions = [
-    /* House 1  (Top Diamond) */           { x: M, y: M - 30 },
-    /* House 2  (Top-Left Top Triangle) */ { x: M - 18, y: 45 },
-    /* House 3  (Top-Left Side Triangle) */{ x: 105, y: 155 },
-    /* House 4  (Left Diamond) */          { x: M - 32, y: M },
-    /* House 5  (Bot-Left Side Triangle) */{ x: 105, y: 325 },
-    /* House 6  (Bot-Left Bot Triangle) */ { x: M - 18, y: S - 45 },
-    /* House 7  (Bottom Diamond) */        { x: M, y: M + 32 },
-    /* House 8  (Bot-Right Bot Triangle) */{ x: M + 18, y: S - 45 },
-    /* House 9  (Bot-Right Side Triangle)*/{ x: S - 105, y: 325 },
-    /* House 10 (Right Diamond) */         { x: M + 32, y: M },
-    /* House 11 (Top-Right Side Triangle)*/{ x: S - 105, y: 155 },
-    /* House 12 (Top-Right Top Triangle) */{ x: M + 18, y: 45 },
-  ];
-
   // Center coordinate for placing planets in each house (0 to 11)
   const planetCenters = [
     /* House 1  (Top Diamond) */           { cx: M, cy: 120 },
@@ -70,6 +54,9 @@ export default function NorthIndianChart({
     /* House 11 (Top-Right Side Triangle)*/{ cx: S - 62, cy: 150 },
     /* House 12 (Top-Right Top Triangle) */{ cx: S - 135, cy: 65 },
   ];
+
+  // Keep each sign number in the same house as its planets.
+  const rashiPositions = planetCenters.map(({ cx, cy }) => ({ x: cx, y: cy - 36 }));
 
   const PLANET_COLORS = {
     Su: '#dc2626',
